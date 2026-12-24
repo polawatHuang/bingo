@@ -530,7 +530,9 @@ export function AdminWorkspace({ segments }: { segments: string[] }) {
             if (!mounted) return;
             setPatterns(patternResult.data);
             setRounds(roundResult.data);
-            setSelectedRoundId((previous) => previous || roundResult.data[0]?.id || '');
+            const initialRound = roundResult.data[0];
+            setSelectedRoundId(initialRound?.id ?? '');
+            setSelectedPatternIds(initialRound?.patterns.map((pattern) => pattern.id) ?? []);
           } else if (route.endsWith('/rounds')) {
             const roundResult = await listGameRounds(gameId);
             if (mounted) setRounds(roundResult.data);
