@@ -9,6 +9,7 @@ import { createAuthRouter } from './routes/auth.js';
 import { createEventsRouter } from './routes/events.js';
 import { createGamesRouter } from './routes/games.js';
 import { errorHandler, HttpError } from './lib/http.js';
+import { getFrontendOrigins } from './config/frontend-origins.js';
 
 const logger = pino({
   redact: {
@@ -42,7 +43,7 @@ export function createApp({ prisma, config, realtime = null }) {
     },
   }));
   app.use(cors({
-    origin: config.FRONTEND_URL,
+    origin: getFrontendOrigins(config),
     credentials: true,
   }));
   app.use(express.json({ limit: '32kb' }));

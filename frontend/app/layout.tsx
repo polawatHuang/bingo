@@ -10,8 +10,8 @@ const prompt = Prompt({
 });
 
 export const metadata = {
-  title: 'BINGO LIVE | Admin',
-  description: 'Manage BINGO LIVE events.',
+  title: 'BINGODEE | Bingo for every event',
+  description: 'Create and play live Bingo games with BINGODEE.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

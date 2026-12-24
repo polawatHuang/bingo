@@ -14,7 +14,7 @@ import {
 
 const landingCopy = {
   th: {
-    eyebrow: 'BINGO LIVE · INTERACTIVE GAME SHOW',
+    eyebrow: 'BINGODEE · INTERACTIVE GAME SHOW',
     headline: 'เปลี่ยนทุกงาน',
     headlineAccent: 'ให้เป็นช่วงเวลาที่น่าจดจำ',
     description: 'สร้างเกมบิงโกสดสำหรับงานของคุณ ให้แขกสแกน QR แล้วร่วมสนุกได้ทันที',
@@ -34,7 +34,7 @@ const landingCopy = {
     language: 'ภาษา',
   },
   en: {
-    eyebrow: 'BINGO LIVE · INTERACTIVE GAME SHOW',
+    eyebrow: 'BINGODEE · INTERACTIVE GAME SHOW',
     headline: 'Make every event',
     headlineAccent: 'a moment to remember.',
     description: 'Create a live Bingo game for your event. Guests scan a QR code and play instantly.',
@@ -71,9 +71,9 @@ export default function LandingPage() {
   return (
     <main className={`landing-page theme-${theme}`}>
       <header className="landing-header">
-        <Link className="brand" href="/" aria-label="BINGO LIVE">
+        <Link className="brand" href="/" aria-label="BINGODEE">
           <span className="brand-mark">B</span>
-          <span>BINGO<span className="brand-light">LIVE</span></span>
+          <span>BINGO<span className="brand-light">DEE</span></span>
         </Link>
         <nav className="landing-tools" aria-label="Preferences">
           <button className="theme-toggle" type="button" onClick={() => saveTheme(theme === 'dark' ? 'light' : 'dark')}>
@@ -155,7 +155,7 @@ export default function LandingPage() {
       </section>
 
       <footer className="landing-footer">
-        <Link className="brand" href="/"><span className="brand-mark">B</span><span>BINGO<span className="brand-light">LIVE</span></span></Link>
+        <Link className="brand" href="/"><span className="brand-mark">B</span><span>BINGO<span className="brand-light">DEE</span></span></Link>
         <span>{text.footer}</span>
         <Link href="/admin/login">{text.create}<span aria-hidden="true"> →</span></Link>
       </footer>

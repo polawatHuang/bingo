@@ -52,6 +52,20 @@ test('health endpoint is available without a database session', async () => {
   assert.deepEqual(response.body, { status: 'ok' });
 });
 
+test('the Vercel frontend origin is allowed for CORS and guarded endpoints', async () => {
+  const { app } = createTestApp();
+  const origin = 'https://bingodee.vercel.app';
+  const corsResponse = await request(app).get('/health').set('Origin', origin);
+  const guardedResponse = await request(app)
+    .post('/api/v1/auth/refresh')
+    .set('Origin', origin)
+    .send({ sessionId: 'session-1' });
+
+  assert.equal(corsResponse.headers['access-control-allow-origin'], origin);
+  assert.equal(guardedResponse.status, 401);
+  assert.notEqual(guardedResponse.body.error.code, 'FORBIDDEN_ORIGIN');
+});
+
 test('readiness endpoint confirms database access', async () => {
   const { app } = createTestApp();
   const response = await request(app).get('/health/ready');

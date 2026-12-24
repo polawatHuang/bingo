@@ -30,15 +30,19 @@ database network access before deployment.
    ```text
    NODE_ENV=production
    PORT=<port assigned by Plesk, if applicable>
-   DATABASE_URL=mysql://<restricted-user>:<url-encoded-password>@<mysql-host>:3306/<database>
-   FRONTEND_URL=https://app.yourdomain.com
+   DATABASE_URL=mysql://poswitha_bingo:<url-encoded-database-password>@localhost:3306/poswitha_bingo
+   FRONTEND_URL=https://bingodee.vercel.app
    JWT_ACCESS_SECRET=<unique random secret, at least 32 characters>
    COOKIE_SECURE=true
    REFRESH_TOKEN_DAYS=30
    ```
 
-   `FRONTEND_URL` must exactly match the frontend origin and have no trailing
-   slash. Percent-encode URL-reserved characters in the database password.
+   `FRONTEND_URL` must exactly match the primary frontend origin and have no
+   trailing    slash. The configured frontend origin and `https://bingodee.vercel.app` are
+   allowed for browser and Socket.IO connections. Use the database username,
+   database name, and password shown in Plesk's **Databases** section; this is
+   not the FTP/system user password. Percent-encode URL-reserved characters in
+   the database password.
    Leave `PORT` to Plesk's assigned value; the application falls back to
    `3001` if Plesk does not provide one.
 5. Create the MySQL database and restricted user in Plesk. Ensure the database

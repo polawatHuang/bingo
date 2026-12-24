@@ -6,6 +6,7 @@ import { prisma } from './db/prisma.js';
 import { createApp } from './app.js';
 import { attachSocketHandlers } from './realtime/socket.js';
 import { startAutoDrawScheduler } from './realtime/auto-draw.js';
+import { getFrontendOrigins } from './config/frontend-origins.js';
 
 const config = loadEnv();
 let io;
@@ -21,7 +22,7 @@ const app = createApp({ prisma, config, realtime });
 const server = createServer(app);
 let stopAutoDrawScheduler = () => {};
 io = new SocketServer(server, {
-  cors: { origin: config.FRONTEND_URL, credentials: true },
+  cors: { origin: getFrontendOrigins(config), credentials: true },
   connectionStateRecovery: {
     maxDisconnectionDuration: 120_000,
     skipMiddlewares: false,
@@ -47,7 +48,7 @@ async function startServer() {
   stopAutoDrawScheduler = startAutoDrawScheduler({ prisma, realtime });
   console.info(JSON.stringify({
     level: 'info',
-    message: 'BINGO LIVE API listening.',
+    message: 'BINGODEE API listening.',
     port: config.PORT,
     environment: config.NODE_ENV,
   }));

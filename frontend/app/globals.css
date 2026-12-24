@@ -911,3 +911,154 @@ progress::-webkit-progress-value { border-radius: 20px; background: linear-gradi
 @media (prefers-reduced-motion: reduce) {
   .landing-ball, .floating-star { animation: none; }
 }
+
+:is(.theme-dark, .theme-light) {
+  color-scheme: light;
+  --bg: #f0eafa;
+  --panel: #fff;
+  --panel-light: #f8f4fd;
+  --line: rgba(60, 35, 90, .16);
+  --muted: #584d67;
+  --text: #241b32;
+  --purple: #8253c7;
+  --mint: #26745e;
+  color: var(--text);
+}
+
+.theme-dark {
+  --bg: #e9def6;
+  --panel-light: #f3ecfa;
+}
+
+.theme-light {
+  --bg: #f7f2fd;
+  --panel-light: #fcf9ff;
+}
+
+:is(.theme-dark, .theme-light).login-shell,
+:is(.theme-dark, .theme-light).dashboard,
+:is(.theme-dark, .theme-light).public-game-shell,
+:is(.theme-dark, .theme-light).player-shell,
+:is(.theme-dark, .theme-light).projector-shell,
+:is(.theme-dark, .theme-light).winner-display,
+:is(.theme-dark, .theme-light).landing-page,
+:is(.theme-dark, .theme-light).center-screen {
+  color: var(--text);
+  background: radial-gradient(ellipse at 80% 0%, rgba(153, 112, 214, .2), transparent 42%), var(--bg);
+}
+
+:is(.theme-dark, .theme-light).login-art {
+  border-color: var(--line);
+  background: radial-gradient(ellipse at 51% 42%, rgba(153, 112, 214, .25), transparent 45%), linear-gradient(145deg, #f7f2fd, #e8ddf5);
+}
+
+:is(.theme-dark, .theme-light) .sidebar,
+:is(.theme-dark, .theme-light) .stat-card,
+:is(.theme-dark, .theme-light) .event-card,
+:is(.theme-dark, .theme-light) .event-form,
+:is(.theme-dark, .theme-light) .empty-state,
+:is(.theme-dark, .theme-light) .qr-card,
+:is(.theme-dark, .theme-light) .round-card,
+:is(.theme-dark, .theme-light) .round-management-card,
+:is(.theme-dark, .theme-light) .game-card,
+:is(.theme-dark, .theme-light) .winner-result-card,
+:is(.theme-dark, .theme-light) .pattern-option,
+:is(.theme-dark, .theme-light) .join-panel,
+:is(.theme-dark, .theme-light) .public-panel,
+:is(.theme-dark, .theme-light) .player-card-panel,
+:is(.theme-dark, .theme-light) .player-status-panel,
+:is(.theme-dark, .theme-light) .winner-display-card,
+:is(.theme-dark, .theme-light) .landing-stage,
+:is(.theme-dark, .theme-light) .how-card {
+  border-color: var(--line);
+  background: linear-gradient(145deg, rgba(255, 255, 255, .98), rgba(246, 240, 252, .98));
+  color: var(--text);
+  box-shadow: 0 12px 32px rgba(58, 38, 85, .09);
+}
+
+:is(.theme-dark, .theme-light) .pattern-grid,
+:is(.theme-dark, .theme-light) .control-stage {
+  border-color: rgba(112, 75, 159, .26);
+  background: linear-gradient(145deg, #f7f2fd, #e8ddf5);
+  color: var(--text);
+}
+
+:is(.theme-dark, .theme-light) .bingo-board {
+  border-color: #8253c7;
+  box-shadow: inset 0 2px 6px rgba(255,255,255,.95), 0 14px 35px rgba(58, 38, 85, .13);
+}
+
+:is(.theme-dark, .theme-light) :is(input, textarea, select) {
+  border-color: var(--line);
+  background: #fff;
+  color: var(--text);
+}
+
+:is(.theme-dark, .theme-light) :is(input, textarea)::placeholder {
+  color: #70647f;
+  opacity: 1;
+}
+
+:is(.theme-dark, .theme-light) :is(label, .brand, .brand-light, .eyebrow, .muted, .sidebar-label, .nav-item, .user-meta strong, .user-meta span, .icon-button, .topbar, .stat-label, .stat-foot, .events-heading h2 span, .list-hint, .event-info span, .status-badge, .empty-state p, .round-card-meta, .pattern-option, .pattern-option small, .pattern-option > i, .players-table th, .control-stage-info p, .card-progress, .player-topbar, .player-heading p, .projector-toolbar, .projector-pattern, .projector-footer, .projector-player-count, .projector-player-count small, .winner-display, .winner-waiting h2, .landing-copy .eyebrow, .landing-copy > p, .landing-social-proof, .stage-caption, .how-number, .how-card p, .landing-footer) {
+  color: var(--text);
+}
+
+:is(.theme-dark, .theme-light) :is(.nav-item.active, .status-badge, .event-actions button, .text-action, .player-card-back a, .projector-footer a, .landing-footer > a:last-child) {
+  color: #68409f;
+}
+
+:is(.theme-dark, .theme-light) .button-primary {
+  border: 1px solid rgba(95, 61, 145, .18);
+  background: linear-gradient(135deg, #d0b8f5, #b795e8);
+  color: #241533;
+  box-shadow: 0 7px 20px rgba(105, 69, 158, .18);
+}
+
+:is(.theme-dark, .theme-light) .button-primary:hover {
+  filter: brightness(1.04);
+  box-shadow: 0 9px 24px rgba(105, 69, 158, .24);
+}
+
+:is(.theme-dark, .theme-light) :is(.button-secondary, .theme-toggle, .language-control, .sound-switch) {
+  border-color: var(--line);
+  background: #e9e0f4;
+  color: var(--text);
+}
+
+:is(.theme-dark, .theme-light) .language-option.selected {
+  background: #d4c0ef;
+  color: #38234f;
+}
+
+:is(.theme-dark, .theme-light) :is(.nav-item.active, .pattern-option.selected) {
+  border-color: rgba(112, 75, 159, .28);
+  background: #e8def5;
+}
+
+:is(.theme-dark, .theme-light) .pattern-mini {
+  background: #d9c8ef;
+}
+
+:is(.theme-dark, .theme-light) .projector-winner-banner {
+  border-color: rgba(129, 91, 43, .27);
+  background: linear-gradient(100deg, #f4dfa8, #fff9e8);
+  color: #503711;
+}
+
+:is(.theme-dark, .theme-light) .projector-winner-banner a {
+  color: #68409f;
+}
+
+:is(.theme-dark, .theme-light) .winner-chip,
+:is(.theme-dark, .theme-light) .winner-toast {
+  border-color: rgba(125, 83, 22, .25);
+  background: #f5e8c8;
+  color: #503711;
+}
+
+:is(.theme-dark, .theme-light) .landing-page::before,
+:is(.theme-dark, .theme-light).public-game-shell::before,
+:is(.theme-dark, .theme-light).projector-shell::before {
+  opacity: .12;
+  background-image: radial-gradient(rgba(112, 75, 159, .55) 1px, transparent 1px);
+}

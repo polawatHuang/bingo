@@ -186,8 +186,8 @@ const labels = {
     fullscreen: 'เต็มจอ',
     requestFailed: 'ดำเนินการไม่สำเร็จ',
     eventDateToBeAnnounced: 'ยังไม่กำหนดวัน',
-    topWorkspace: 'BINGO LIVE · คอนโซลผู้จัดงาน',
-    footer: 'BINGO LIVE · เล่นไปด้วยกัน',
+    topWorkspace: 'BINGODEE · คอนโซลผู้จัดงาน',
+    footer: 'BINGODEE · เล่นไปด้วยกัน',
     unauthorized: 'กรุณาเข้าสู่ระบบด้วยบัญชีผู้จัดงาน',
     needRoundPattern: 'กำหนดรูปแบบชนะให้ครบทุก round ก่อนเปิดเกม',
     registrationOpen: 'เปิดรับสมัคร',
@@ -318,8 +318,8 @@ const labels = {
     fullscreen: 'Fullscreen',
     requestFailed: 'The request could not be completed.',
     eventDateToBeAnnounced: 'Date to be announced',
-    topWorkspace: 'BINGO LIVE · Organizer console',
-    footer: 'BINGO LIVE · Play together',
+    topWorkspace: 'BINGODEE · Organizer console',
+    footer: 'BINGODEE · Play together',
     unauthorized: 'Sign in with an organizer account to continue.',
     needRoundPattern: 'Assign a winning pattern to each round before publishing.',
     registrationOpen: 'Registration open',
@@ -921,7 +921,7 @@ export function AdminWorkspace({ segments }: { segments: string[] }) {
       <main className={`login-shell theme-${theme}`}>
         <section className="login-card admin-login-card">
           <div className="login-header">
-            <Link className="brand" href="/"><span className="brand-mark">B</span><span>BINGO<span className="brand-light">LIVE</span></span></Link>
+            <Link className="brand" href="/"><span className="brand-mark">B</span><span>BINGO<span className="brand-light">DEE</span></span></Link>
             <ThemeSwitcher theme={theme} language={language} onToggle={() => saveTheme(theme === 'dark' ? 'light' : 'dark')} />
             <LanguageSwitcher language={language} onChange={saveLanguage} />
           </div>
@@ -959,7 +959,7 @@ export function AdminWorkspace({ segments }: { segments: string[] }) {
   return (
     <main className={`dashboard admin-dashboard theme-${theme}`}>
       <aside className="sidebar">
-        <Link className="brand" href="/admin/dashboard"><span className="brand-mark">B</span><span>BINGO<span className="brand-light">LIVE</span></span></Link>
+        <Link className="brand" href="/admin/dashboard"><span className="brand-mark">B</span><span>BINGO<span className="brand-light">DEE</span></span></Link>
         <div className="sidebar-label">{text.workspace.toUpperCase()}</div>
         <Link className={`nav-item${route.startsWith('dashboard') || route === '' ? ' active' : ''}`} href="/admin/dashboard"><span>⌂</span>{text.overview}</Link>
         <Link className={`nav-item${route.startsWith('events') ? ' active' : ''}`} href="/admin/events"><span>▦</span>{text.events}</Link>
@@ -1066,7 +1066,7 @@ function DashboardView({
       <div className="events-heading"><div><span className="eyebrow">{text.recentActivity}</span><h2>{text.recentActivity}</h2></div></div>
       <div className="activity-list">
         {(overview?.recentActivity ?? []).map((activity) => (
-          <div className="activity-item" key={activity.id}><span className="activity-dot" /><span><strong>{activity.action.replaceAll('_', ' ')}</strong><small>{activity.event?.name ?? 'BINGO LIVE'} · {new Date(activity.createdAt).toLocaleString(language === 'th' ? 'th-TH' : 'en-US')}</small></span></div>
+          <div className="activity-item" key={activity.id}><span className="activity-dot" /><span><strong>{activity.action.replaceAll('_', ' ')}</strong><small>{activity.event?.name ?? 'BINGODEE'} · {new Date(activity.createdAt).toLocaleString(language === 'th' ? 'th-TH' : 'en-US')}</small></span></div>
         ))}
         {!overview?.recentActivity.length && <p className="muted">{text.noEvents}</p>}
       </div>
@@ -1093,7 +1093,7 @@ function EventsView({
 }) {
   return (
     <>
-      <div className="welcome-row admin-page-title"><div><span className="eyebrow">BINGO LIVE</span><h1>{text.events}</h1></div><button className="button-primary" onClick={() => onNavigate('/admin/events/create')}>＋ {text.createEvent}</button></div>
+      <div className="welcome-row admin-page-title"><div><span className="eyebrow">BINGODEE</span><h1>{text.events}</h1></div><button className="button-primary" onClick={() => onNavigate('/admin/events/create')}>＋ {text.createEvent}</button></div>
       <EventsTable events={events} text={text} language={language} onNavigate={onNavigate} onDelete={onDelete} />
     </>
   );
@@ -1218,7 +1218,7 @@ function GamesView({
 }) {
   return (
     <>
-      <div className="welcome-row admin-page-title"><div><span className="eyebrow">BINGO LIVE</span><h1>{text.games}</h1></div></div>
+      <div className="welcome-row admin-page-title"><div><span className="eyebrow">BINGODEE</span><h1>{text.games}</h1></div></div>
       {events.map((event) => {
         const eventGames = games.filter((game) => game.eventId === event.id);
         return <section className="game-section" key={event.id}><div className="events-heading"><div><span className="eyebrow">{text.events}</span><h2>{event.name} <span>{eventGames.length}</span></h2></div><button className="button-secondary" onClick={() => onNavigate(`/admin/events/${event.id}`)}>{text.manageGames}</button></div><GameList games={eventGames} text={text} onNavigate={onNavigate} /></section>;
@@ -1639,7 +1639,7 @@ export function JoinScreen({
     return () => { mounted = false; };
   }, [token, language, onLoadError]);
   if (loading) return <main className={`center-screen theme-${theme}`}><div className="loader" /><span>{text.loading}</span></main>;
-  if (!info) return <main className={`public-game-shell theme-${theme}`}><div className="public-panel"><span className="eyebrow">BINGO LIVE</span><h1>{error || (language === 'th' ? 'ไม่พบเกมนี้' : 'Game not found')}</h1><Link className="button-primary" href="/">{text.back}</Link></div></main>;
+  if (!info) return <main className={`public-game-shell theme-${theme}`}><div className="public-panel"><span className="eyebrow">BINGODEE</span><h1>{error || (language === 'th' ? 'ไม่พบเกมนี้' : 'Game not found')}</h1><Link className="button-primary" href="/">{text.back}</Link></div></main>;
   return (
     <main className={`public-game-shell theme-${theme}`}>
       <section className="join-panel">
@@ -1738,7 +1738,7 @@ export function PlayerRoom({
     };
   }, [gameId, language, setError, setNotice, text.claimVerified]);
   if (loading) return <main className={`center-screen theme-${theme}`}><div className="loader" /><span>{text.loading}</span></main>;
-  if (!state) return <main className={`public-game-shell theme-${theme}`}><div className="public-panel"><span className="eyebrow">BINGO LIVE</span><h1>{text.unauthorized}</h1><Link className="button-primary" href="/">{text.back}</Link></div></main>;
+  if (!state) return <main className={`public-game-shell theme-${theme}`}><div className="public-panel"><span className="eyebrow">BINGODEE</span><h1>{text.unauthorized}</h1><Link className="button-primary" href="/">{text.back}</Link></div></main>;
   const round = state.game.rounds.find((item) => item.id === state.activeRoundId) ?? state.game.rounds[0];
   const marked = state.card?.marks.map((mark) => mark.cellIndex) ?? [];
   const drawn = round?.drawnNumbers.map((item) => item.number) ?? [];
@@ -1746,7 +1746,7 @@ export function PlayerRoom({
   const cardProgressMax = state.card?.numbersJson.filter((number) => number !== null).length ?? 0;
   return (
     <main className={`player-shell theme-${theme} theme-${state.game.theme.toLowerCase().replaceAll('_', '-')}`}>
-      <header className="player-topbar"><Link className="brand" href="/"><span className="brand-mark">B</span><span>BINGO<span className="brand-light">LIVE</span></span></Link><div><span className={`connection-dot${connected ? ' online' : ''}`} /><span>{connected ? 'LIVE' : text.connectionLabel}</span><button className="sound-switch" onClick={() => setSound((value) => !value)}>{sound ? '♪' : '🔇'}</button></div></header>
+      <header className="player-topbar"><Link className="brand" href="/"><span className="brand-mark">B</span><span>BINGO<span className="brand-light">DEE</span></span></Link><div><span className={`connection-dot${connected ? ' online' : ''}`} /><span>{connected ? 'LIVE' : text.connectionLabel}</span><button className="sound-switch" onClick={() => setSound((value) => !value)}>{sound ? '♪' : '🔇'}</button></div></header>
       <section className="player-heading"><span className="eyebrow">{state.game.event.name}</span><h1>{state.game.name}</h1><p>{text.round} {round?.roundNumber ?? '—'} · {round?.status ?? state.game.status.replaceAll('_', ' ')}</p></section>
       {error && <div className="alert" role="alert">{error}</div>}{notice && <div className="winner-toast" role="status">♛ {notice}</div>}
       {reveal !== null && <div className="cinematic-reveal"><div className="reveal-ball"><span>{bingoLetter(reveal)}</span><strong>{reveal}</strong></div></div>}
@@ -1854,7 +1854,7 @@ export function ProjectorScreen({
   if (winnersOnly) {
     return (
       <main className={`winner-display theme-${theme}`}>
-        <div className="winner-display-header"><span className="eyebrow">{state?.event.name ?? 'BINGO LIVE'}</span><h1>{text.winners}</h1><span>{winners.length} {text.winners}</span></div>
+        <div className="winner-display-header"><span className="eyebrow">{state?.event.name ?? 'BINGODEE'}</span><h1>{text.winners}</h1><span>{winners.length} {text.winners}</span></div>
         <div className="winner-display-grid">
           {winners.map((winner) => <article className="winner-display-card" key={winner.id}><div className="winner-crown">♛</div><span className="eyebrow">{text.round} {winner.roundNumber} · {winner.pattern.name}</span><h2>{winner.player.displayName}</h2><BingoCard numbers={winner.card.numbersJson} gridSize={state?.gridSize ?? 5} winning={winner.winningCells} /></article>)}
           {!winners.length && <div className="winner-waiting"><span>✦</span><h2>{language === 'th' ? 'เตรียมลุ้นผู้ชนะ' : 'The winners are yet to be revealed'}</h2><p>{state?.name}</p></div>}
@@ -1864,12 +1864,12 @@ export function ProjectorScreen({
   }
   return (
     <main className={`projector-shell theme-${theme} theme-${state?.theme.toLowerCase().replaceAll('_', '-') ?? ''}`}>
-      <header className="projector-toolbar"><Link className="brand" href="/"><span className="brand-mark">B</span><span>BINGO<span className="brand-light">LIVE</span></span></Link><span>{state?.event.name ?? 'BINGO LIVE'}</span><div><span className={`connection-dot${connected ? ' online' : ''}`} />{connected ? 'LIVE' : text.connectionLabel}<button className="sound-switch" onClick={() => setSound((value) => !value)}>{sound ? '♪' : '🔇'}</button><button className="sound-switch" onClick={() => document.documentElement.requestFullscreen()}>{text.fullscreen}</button></div></header>
+      <header className="projector-toolbar"><Link className="brand" href="/"><span className="brand-mark">B</span><span>BINGO<span className="brand-light">DEE</span></span></Link><span>{state?.event.name ?? 'BINGODEE'}</span><div><span className={`connection-dot${connected ? ' online' : ''}`} />{connected ? 'LIVE' : text.connectionLabel}<button className="sound-switch" onClick={() => setSound((value) => !value)}>{sound ? '♪' : '🔇'}</button><button className="sound-switch" onClick={() => document.documentElement.requestFullscreen()}>{text.fullscreen}</button></div></header>
       {error && <div className="alert" role="alert">{error}</div>}
       {winners.length > 0 && <div className="projector-winner-banner"><span>♛</span><div><span className="eyebrow">{text.winner}</span><strong>{winners.map((winner) => winner.player.displayName).join(' · ')}</strong></div><Link href={`/display/${gameId}/winners`}>{text.results} →</Link></div>}
       <section className="projector-main">
         <aside className="projector-round-info"><span className="eyebrow">{text.activeRound}</span><strong>{activeRound?.roundNumber ?? '—'} / {state?.totalRounds ?? '—'}</strong><div className="projector-pattern">{activeRound?.patterns.map((pattern) => <span key={pattern.id}>{pattern.name}</span>)}</div><span className={`status-badge status-${activeRound?.status.toLowerCase() ?? 'draft'}`}>{activeRound?.status ?? state?.status}</span></aside>
-        <div className={`projector-number-ball${reveal !== null ? ' number-exploding' : ''}`}><span>{currentNumber === null ? 'BINGO LIVE' : bingoLetter(currentNumber)}</span><strong>{currentNumber ?? '✦'}</strong></div>
+        <div className={`projector-number-ball${reveal !== null ? ' number-exploding' : ''}`}><span>{currentNumber === null ? 'BINGODEE' : bingoLetter(currentNumber)}</span><strong>{currentNumber ?? '✦'}</strong></div>
         <aside className="projector-history"><span className="eyebrow">{text.recentNumbers}</span><div className="projector-history-grid">{activeRound?.drawnNumbers.slice(0, 15).map((item, index) => <span className={index === 0 ? 'current' : ''} key={item.sequence}>{item.number}</span>)}</div><div className="projector-player-count"><span>{text.playerCount}</span><strong>{state?.playerCount ?? 0}<small> / {state?.maxPlayers ?? 0}</small></strong></div></aside>
       </section>
       <footer className="projector-footer"><span>{state?.event.location ?? text.topWorkspace}</span><Link href={`/display/${gameId}/winners`}>{text.winners} ↗</Link><span>{text.footer}</span></footer>

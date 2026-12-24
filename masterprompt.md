@@ -1,5 +1,5 @@
 # MASTER DEVELOPMENT PROMPT
-# BINGO LIVE — Premium Interactive Bingo Platform
+# BINGODEE — Premium Interactive Bingo Platform
 
 **Version:** 1.0 — Production-Ready Development Specification  
 **Project Type:** Multi-Event SaaS / Interactive Real-time Bingo Game  
@@ -48,7 +48,7 @@ If a feature is too large, divide it into development milestones, but never sile
 
 # PART 2: PRODUCT VISION
 
-Build BINGO LIVE, a premium online Bingo platform that allows event organizers to create Bingo games and invite participants through QR codes.
+Build BINGODEE, a premium online Bingo platform that allows event organizers to create Bingo games and invite participants through QR codes.
 
 Players do not need to install an application.
 
@@ -1314,7 +1314,7 @@ Build a consistent design system.
 ## Brand Direction
 
 Brand:
-BINGO LIVE
+BINGODEE
 
 Tagline:
 PLAY TOGETHER. WIN TOGETHER.
@@ -1845,7 +1845,7 @@ If a required external service or hosting capability is unavailable, explain the
 
 # FINAL INSTRUCTION
 
-Build BINGO LIVE as a commercial-grade, premium SaaS product.
+Build BINGODEE as a commercial-grade, premium SaaS product.
 
 The most important priorities are:
 

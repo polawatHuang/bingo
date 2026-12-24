@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { Server } from 'socket.io';
 import { ZodError, z } from 'zod';
 import { HttpError } from '../lib/http.js';
+import { isAllowedFrontendOrigin } from '../config/frontend-origins.js';
 import {
   claimBingo,
   drawNumber,
@@ -44,7 +45,7 @@ export function attachSocketHandlers(io, { prisma, config }) {
   io.use(async (socket, next) => {
     try {
       const origin = socket.handshake.headers.origin;
-      if (origin !== config.FRONTEND_URL) throw new Error('Origin is not allowed.');
+      if (!isAllowedFrontendOrigin(origin, config)) throw new Error('Origin is not allowed.');
 
       const { gameId, role, accessToken, playerToken } = socket.handshake.auth ?? {};
       if (typeof gameId !== 'string' || !gameId) throw new Error('Game is required.');

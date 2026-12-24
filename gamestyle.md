@@ -119,7 +119,7 @@ Use:
 
 ## 7. IMPORTANT CONSISTENCY RULE
 
-Combine this gameplay reference with the original BINGO LIVE 3D Object Art Direction.
+Combine this gameplay reference with the original BINGODEE 3D Object Art Direction.
 
 The first reference defines the general 3D game object quality.
 

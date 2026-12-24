@@ -1,6 +1,6 @@
-# BINGO LIVE
+# BINGODEE
 
-BINGO LIVE is a real-time Bingo game-show platform for event organizers and
+BINGODEE is a real-time Bingo game-show platform for event organizers and
 players. The frontend uses Next.js and TypeScript; the backend uses JavaScript
 ES modules, Express, Prisma, and MySQL.
 
