@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ORGANIZER
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  REGISTRATION_OPEN
+  REGISTRATION_CLOSED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String       @id @default(cuid()) @db.VarChar(30)
+  name         String       @db.VarChar(120)
+  email        String       @unique @db.VarChar(254)
+  passwordHash String       @db.VarChar(255)
+  role         UserRole     @default(ORGANIZER)
+  status       UserStatus   @default(ACTIVE)
+  sessions     Session[]
+  events       Event[]      @relation("EventOrganizer")
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([role, status])
+}
+
+model Session {
+  id               String    @id @db.VarChar(36)
+  userId           String    @db.VarChar(30)
+  refreshTokenHash String    @db.Char(64)
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+model Event {
+  id          String      @id @default(cuid()) @db.VarChar(30)
+  organizerId String      @db.VarChar(30)
+  name        String      @db.VarChar(160)
+  description String?     @db.Text
+  logoUrl     String?     @db.VarChar(2048)
+  coverUrl    String?     @db.VarChar(2048)
+  eventDate   DateTime?
+  location    String?     @db.VarChar(255)
+  status      EventStatus @default(DRAFT)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  organizer   User        @relation("EventOrganizer", fields: [organizerId], references: [id], onDelete: Restrict)
+
+  @@index([organizerId, status, eventDate])
+  @@index([status, eventDate])
+}
