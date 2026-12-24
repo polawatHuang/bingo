@@ -3,15 +3,44 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
+import pino from 'pino';
+import pinoHttp from 'pino-http';
 import { createAuthRouter } from './routes/auth.js';
 import { createEventsRouter } from './routes/events.js';
+import { createGamesRouter } from './routes/games.js';
 import { errorHandler, HttpError } from './lib/http.js';
 
-export function createApp({ prisma, config }) {
+const logger = pino({
+  redact: {
+    paths: [
+      'req.headers.authorization',
+      'req.headers.cookie',
+      'req.headers["x-player-token"]',
+      'res.headers.set-cookie',
+      'res.headers["set-cookie"]',
+    ],
+    censor: '[REDACTED]',
+  },
+});
+
+function sanitizeLogUrl(url) {
+  return url
+    .replace(/(\/join\/)[^/?]+/gi, '$1[REDACTED]')
+    .replace(/([?&](?:token|sessionId)=)[^&]*/gi, '$1[REDACTED]');
+}
+
+export function createApp({ prisma, config, realtime = null }) {
   const app = express();
 
   app.disable('x-powered-by');
   app.use(helmet());
+  app.use(pinoHttp({
+    logger,
+    serializers: {
+      req: (req) => ({ id: req.id, method: req.method, url: sanitizeLogUrl(req.url) }),
+      res: (res) => ({ statusCode: res.statusCode }),
+    },
+  }));
   app.use(cors({
     origin: config.FRONTEND_URL,
     credentials: true,
@@ -20,7 +49,7 @@ export function createApp({ prisma, config }) {
   app.use(cookieParser());
   app.use('/api/v1', rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: 300,
+    limit: 3000,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     handler: (req, res) => res.status(429).json({
@@ -47,6 +76,15 @@ export function createApp({ prisma, config }) {
     }),
   }), createAuthRouter({ prisma, config }));
   app.use('/api/v1/events', createEventsRouter({ prisma, config }));
+  app.use('/api/v1', rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 1500,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: (req, res) => res.status(429).json({
+      error: { code: 'RATE_LIMITED', message: 'Too many game requests. Please wait and try again.' },
+    }),
+  }), createGamesRouter({ prisma, config, realtime }));
   app.use((req, res, next) => next(new HttpError(404, 'Route not found.', 'NOT_FOUND')));
   app.use(errorHandler);
 

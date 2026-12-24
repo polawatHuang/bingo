@@ -28,17 +28,74 @@ enum EventStatus {
   CANCELLED
 }
 
+enum GameStatus {
+  DRAFT
+  PUBLISHED
+  REGISTRATION_OPEN
+  REGISTRATION_CLOSED
+  IN_PROGRESS
+  PAUSED
+  COMPLETED
+}
+
+enum CardMode {
+  FIXED_PER_GAME
+  REGENERATE_EACH_ROUND
+}
+
+enum DrawingMode {
+  MANUAL
+  AUTOMATIC
+}
+
+enum RoundStatus {
+  WAITING
+  ACTIVE
+  PAUSED
+  COMPLETED
+}
+
+enum PlayerStatus {
+  ACTIVE
+  DISCONNECTED
+  REMOVED
+}
+
+enum PatternType {
+  HORIZONTAL
+  VERTICAL
+  DIAGONAL_LEFT
+  DIAGONAL_RIGHT
+  FOUR_CORNERS
+  X
+  FULL_HOUSE
+  BORDER
+  PLUS
+  T
+  L
+  CUSTOM
+}
+
+enum GameTheme {
+  PURPLE_ROYAL
+  GOLD_CELEBRATION
+  WEDDING_LUXURY
+  NEON_PARTY
+  CORPORATE_PREMIUM
+}
+
 model User {
-  id           String       @id @default(cuid()) @db.VarChar(30)
-  name         String       @db.VarChar(120)
-  email        String       @unique @db.VarChar(254)
-  passwordHash String       @db.VarChar(255)
-  role         UserRole     @default(ORGANIZER)
-  status       UserStatus   @default(ACTIVE)
+  id           String        @id @default(cuid()) @db.VarChar(30)
+  name         String        @db.VarChar(120)
+  email        String        @unique @db.VarChar(254)
+  passwordHash String        @db.VarChar(255)
+  role         UserRole      @default(ORGANIZER)
+  status       UserStatus    @default(ACTIVE)
   sessions     Session[]
-  events       Event[]      @relation("EventOrganizer")
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  events       Event[]       @relation("EventOrganizer")
+  activityLogs ActivityLog[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
 
   @@index([role, status])
 }
@@ -57,19 +114,231 @@ model Session {
 }
 
 model Event {
-  id          String      @id @default(cuid()) @db.VarChar(30)
-  organizerId String      @db.VarChar(30)
-  name        String      @db.VarChar(160)
-  description String?     @db.Text
-  logoUrl     String?     @db.VarChar(2048)
-  coverUrl    String?     @db.VarChar(2048)
-  eventDate   DateTime?
-  location    String?     @db.VarChar(255)
-  status      EventStatus @default(DRAFT)
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  organizer   User        @relation("EventOrganizer", fields: [organizerId], references: [id], onDelete: Restrict)
+  id           String        @id @default(cuid()) @db.VarChar(30)
+  organizerId  String        @db.VarChar(30)
+  name         String        @db.VarChar(160)
+  description  String?       @db.Text
+  logoUrl      String?       @db.VarChar(2048)
+  coverUrl     String?       @db.VarChar(2048)
+  eventDate    DateTime?
+  location     String?       @db.VarChar(255)
+  status       EventStatus   @default(DRAFT)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  organizer    User          @relation("EventOrganizer", fields: [organizerId], references: [id], onDelete: Restrict)
+  games        Game[]
+  activityLogs ActivityLog[]
 
   @@index([organizerId, status, eventDate])
   @@index([status, eventDate])
+}
+
+model Game {
+  id                    String         @id @default(cuid()) @db.VarChar(30)
+  eventId               String         @db.VarChar(30)
+  name                  String         @db.VarChar(120)
+  publicToken           String         @unique @db.Char(64)
+  maxPlayers            Int            @default(500)
+  playerCount           Int            @default(0)
+  totalRounds           Int            @default(3)
+  gridSize              Int            @default(5)
+  numberMin             Int            @default(1)
+  numberMax             Int            @default(75)
+  freeCenter            Boolean        @default(true)
+  allowMultipleWinners  Boolean        @default(true)
+  allowMultiplePatterns Boolean        @default(false)
+  cardMode              CardMode       @default(FIXED_PER_GAME)
+  drawingMode           DrawingMode    @default(MANUAL)
+  drawIntervalSeconds   Int            @default(8)
+  soundEnabled          Boolean        @default(true)
+  animationMode         String         @default("CINEMATIC") @db.VarChar(20)
+  theme                 GameTheme      @default(PURPLE_ROYAL)
+  status                GameStatus     @default(DRAFT)
+  eventSequence         Int            @default(0)
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+  event                 Event          @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  rounds                GameRound[]
+  players               Player[]
+  cards                 BingoCard[]
+  eventLogs             GameEventLog[]
+  activityLogs          ActivityLog[]
+  bingoPatterns         BingoPattern[]
+
+  @@index([eventId, status, createdAt])
+  @@index([status, updatedAt])
+}
+
+model GameRound {
+  id           String         @id @default(cuid()) @db.VarChar(30)
+  gameId       String         @db.VarChar(30)
+  roundNumber  Int
+  status       RoundStatus    @default(WAITING)
+  drawCount    Int            @default(0)
+  startedAt    DateTime?
+  endedAt      DateTime?
+  createdAt    DateTime       @default(now())
+  game         Game           @relation(fields: [gameId], references: [id], onDelete: Restrict)
+  patterns     BingoPattern[]
+  cards        BingoCard[]
+  drawnNumbers DrawnNumber[]
+  marks        PlayerMark[]
+  winners      Winner[]
+  eventLogs    GameEventLog[]
+
+  @@unique([gameId, roundNumber])
+  @@index([gameId, status])
+}
+
+model BingoPattern {
+  id          String      @id @default(cuid()) @db.VarChar(30)
+  gameId      String?     @db.VarChar(30)
+  systemKey   String?     @unique @db.VarChar(80)
+  name        String      @db.VarChar(100)
+  description String?     @db.VarChar(500)
+  gridSize    Int
+  patternType PatternType @default(CUSTOM)
+  cellsJson   Json
+  isSystem    Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  game        Game?       @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  rounds      GameRound[]
+  winners     Winner[]
+
+  @@unique([gameId, name, gridSize])
+  @@index([gameId, gridSize, patternType])
+  @@index([isSystem, gridSize])
+}
+
+model Player {
+  id               String        @id @default(cuid()) @db.VarChar(30)
+  gameId           String        @db.VarChar(30)
+  displayName      String        @db.VarChar(120)
+  normalizedName   String        @db.VarChar(120)
+  sessionTokenHash String        @db.Char(64)
+  status           PlayerStatus  @default(ACTIVE)
+  joinedAt         DateTime      @default(now())
+  lastSeenAt       DateTime      @default(now())
+  game             Game          @relation(fields: [gameId], references: [id], onDelete: Restrict)
+  cards            BingoCard[]
+  marks            PlayerMark[]
+  winners          Winner[]
+  activityLogs     ActivityLog[]
+
+  @@unique([gameId, normalizedName])
+  @@index([gameId, status, joinedAt])
+  @@index([lastSeenAt])
+}
+
+model BingoCard {
+  id          String       @id @default(cuid()) @db.VarChar(30)
+  playerId    String       @db.VarChar(30)
+  gameId      String       @db.VarChar(30)
+  roundId     String       @db.VarChar(30)
+  cardNumber  Int
+  gridSize    Int
+  numbersJson Json
+  createdAt   DateTime     @default(now())
+  player      Player       @relation(fields: [playerId], references: [id], onDelete: Restrict)
+  game        Game         @relation(fields: [gameId], references: [id], onDelete: Restrict)
+  round       GameRound    @relation(fields: [roundId], references: [id], onDelete: Restrict)
+  marks       PlayerMark[]
+  winners     Winner[]
+
+  @@unique([playerId, roundId])
+  @@unique([roundId, cardNumber])
+  @@index([gameId, playerId])
+}
+
+model DrawnNumber {
+  id       String    @id @default(cuid()) @db.VarChar(30)
+  roundId  String    @db.VarChar(30)
+  number   Int
+  sequence Int
+  drawnBy  String?   @db.VarChar(30)
+  drawnAt  DateTime  @default(now())
+  round    GameRound @relation(fields: [roundId], references: [id], onDelete: Restrict)
+
+  @@unique([roundId, number])
+  @@unique([roundId, sequence])
+  @@index([roundId, drawnAt])
+}
+
+model PlayerMark {
+  id        String    @id @default(cuid()) @db.VarChar(30)
+  playerId  String    @db.VarChar(30)
+  cardId    String    @db.VarChar(30)
+  roundId   String    @db.VarChar(30)
+  cellIndex Int
+  number    Int
+  markedAt  DateTime  @default(now())
+  player    Player    @relation(fields: [playerId], references: [id], onDelete: Restrict)
+  card      BingoCard @relation(fields: [cardId], references: [id], onDelete: Restrict)
+  round     GameRound @relation(fields: [roundId], references: [id], onDelete: Restrict)
+
+  @@unique([cardId, cellIndex])
+  @@index([roundId, number])
+  @@index([playerId, roundId])
+}
+
+model Winner {
+  id               String       @id @default(cuid()) @db.VarChar(30)
+  roundId          String       @db.VarChar(30)
+  playerId         String       @db.VarChar(30)
+  cardId           String       @db.VarChar(30)
+  patternId        String       @db.VarChar(30)
+  winningCellsJson Json
+  drawSequence     Int
+  verifiedAt       DateTime     @default(now())
+  round            GameRound    @relation(fields: [roundId], references: [id], onDelete: Restrict)
+  player           Player       @relation(fields: [playerId], references: [id], onDelete: Restrict)
+  card             BingoCard    @relation(fields: [cardId], references: [id], onDelete: Restrict)
+  pattern          BingoPattern @relation(fields: [patternId], references: [id], onDelete: Restrict)
+
+  @@unique([roundId, playerId])
+  @@index([roundId, verifiedAt])
+  @@index([playerId])
+}
+
+model ActivityLog {
+  id           String   @id @default(cuid()) @db.VarChar(30)
+  userId       String?  @db.VarChar(30)
+  eventId      String?  @db.VarChar(30)
+  gameId       String?  @db.VarChar(30)
+  playerId     String?  @db.VarChar(30)
+  action       String   @db.VarChar(80)
+  metadataJson Json?
+  createdAt    DateTime @default(now())
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  event        Event?   @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  game         Game?    @relation(fields: [gameId], references: [id], onDelete: SetNull)
+  player       Player?  @relation(fields: [playerId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([eventId, createdAt])
+  @@index([gameId, createdAt])
+  @@index([playerId, createdAt])
+}
+
+model GameEventLog {
+  id          String     @id @default(cuid()) @db.VarChar(30)
+  gameId      String     @db.VarChar(30)
+  roundId     String?    @db.VarChar(30)
+  eventType   String     @db.VarChar(80)
+  sequence    Int
+  payloadJson Json
+  createdAt   DateTime   @default(now())
+  game        Game       @relation(fields: [gameId], references: [id], onDelete: Restrict)
+  round       GameRound? @relation(fields: [roundId], references: [id], onDelete: SetNull)
+
+  @@unique([gameId, sequence])
+  @@index([gameId, createdAt])
+  @@index([roundId, sequence])
+}
+
+model SystemSetting {
+  key       String   @id @db.VarChar(80)
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
 }

@@ -23,6 +23,7 @@ function createTestApp({ role = 'ORGANIZER', userId = 'organizer-1', prismaOverr
     status: 'ACTIVE',
   };
   const prisma = {
+    systemSetting: { ...prismaOverrides.systemSetting },
     user: {
       count: async () => 0,
       ...prismaOverrides.user,
@@ -203,4 +204,46 @@ test('event endpoints reject requests without an access token', async () => {
 
   assert.equal(response.status, 401);
   assert.equal(response.body.error.code, 'UNAUTHENTICATED');
+});
+
+test('game creation keeps SQL-looking names as Prisma data values', async () => {
+  let createArgs;
+  const name = "' OR 1=1 --";
+  const { app, token } = createTestApp({
+    prismaOverrides: {
+      event: { findFirst: async () => ({ id: 'event-1', status: 'DRAFT' }) },
+      systemSetting: { findMany: async () => [] },
+      $transaction: async (operation) => operation({
+        game: {
+          create: async (args) => {
+            createArgs = args;
+            return { id: 'game-1', ...args.data };
+          },
+        },
+        activityLog: { create: async () => {} },
+      }),
+    },
+  });
+
+  const response = await request(app)
+    .post('/api/v1/events/event-1/games')
+    .set('Authorization', `Bearer ${token}`)
+    .send({ name });
+
+  assert.equal(response.status, 201);
+  assert.equal(createArgs.data.name, name);
+  assert.equal(Object.hasOwn(createArgs, 'query'), false);
+});
+
+test('game endpoints reject missing authentication and unrecognized fields', async () => {
+  const { app, token } = createTestApp();
+  const unauthorized = await request(app).get('/api/v1/games/game-1');
+  const invalid = await request(app)
+    .post('/api/v1/events/event-1/games')
+    .set('Authorization', `Bearer ${token}`)
+    .send({ name: 'Valid name', organizerId: 'attacker-controlled' });
+
+  assert.equal(unauthorized.status, 401);
+  assert.equal(invalid.status, 400);
+  assert.equal(invalid.body.error.code, 'VALIDATION_ERROR');
 });

@@ -1,14 +1,16 @@
-# Deploy the current backend to Plesk
+# Deploy the backend to Plesk
 
-This guide deploys the **Milestone 1 REST API**. The Bingo game engine and
-Socket.IO functionality are later milestones and are not implemented yet.
+This guide deploys the persistent REST and Socket.IO backend. It requires a
+Plesk Node.js application that stays running and supports WebSocket proxying;
+it is not a serverless deployment.
 
 ## Plesk requirements
 
 - Plesk Node.js support enabled for the subscription.
 - Node.js **20.9–24.x** available in Plesk, matching `package.json`.
 - A MySQL database reachable from the Node.js application.
-- A persistent Node.js application and reverse-proxy configuration.
+- A persistent Node.js application and reverse-proxy configuration with
+  WebSocket upgrade support.
 
 Verify the hosting plan's Node.js versions, process manager, port mapping, and
 database network access before deployment.
@@ -47,8 +49,10 @@ database network access before deployment.
    npm run db:deploy
    ```
 
-   If the schema was imported manually through phpMyAdmin, follow the
-   one-time `prisma migrate resolve` baseline command in the root README.
+   This applies the foundation and gameplay migrations. For a fresh database,
+   use the migrations instead of importing SQL. If the full schema was
+   imported manually through phpMyAdmin, baseline both migrations using the
+   one-time commands in the root README.
 7. Temporarily configure `BOOTSTRAP_ADMIN_NAME`,
    `BOOTSTRAP_ADMIN_EMAIL`, and `BOOTSTRAP_ADMIN_PASSWORD` in Plesk, then run
    `npm run seed` once. Use a unique password of at least 12 characters and
@@ -64,7 +68,13 @@ database network access before deployment.
   instead of leaving a misleading live process.
 - Configure HTTPS and the reverse proxy in Plesk. The app uses Plesk's
   `PORT` environment value when supplied.
+- Keep the Socket.IO process persistent and proxy WebSocket upgrade requests
+  to the same application port as REST. Verify reconnection through the
+  deployed reverse proxy; a successful `/health/ready` check alone does not
+  prove WebSocket connectivity.
 - Set the frontend's `NEXT_PUBLIC_API_URL` to the public API URL ending in
   `/api/v1`.
-- WebSocket deployment is not ready yet because Socket.IO is not implemented
-  in this milestone.
+- Set the frontend's Socket.IO server URL to the public backend origin. Do not
+  deploy Socket.IO through a serverless function.
+- Configure monitoring, database backups, restore procedures, and a load
+  test before claiming production readiness or 500-player capacity.
