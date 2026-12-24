@@ -775,11 +775,17 @@ export function AdminWorkspace({ segments }: { segments: string[] }) {
     }
   }
 
-  async function assignPatterns(roundId = selectedRoundId, patternIds = selectedPatternIds) {
-    if (!roundId || patternIds.length === 0) return;
+  async function assignPatterns() {
+    const round = rounds.find((item) => item.id === selectedRoundId);
+    if (!round) {
+      setError(language === 'th' ? 'ไม่พบรอบของเกมนี้ กรุณาเลือกอีกรอบ' : 'The selected round is no longer available. Please select it again.');
+      return;
+    }
+    if (selectedPatternIds.length === 0) return;
     setBusy(true);
+    setError('');
     try {
-      await setRoundPatterns(roundId, patternIds);
+      await setRoundPatterns(round.id, selectedPatternIds);
       const refreshed = await listGameRounds(gameId);
       setRounds(refreshed.data);
       setNotice(language === 'th' ? 'บันทึกรูปแบบรอบแล้ว' : 'Round patterns saved.');
@@ -1004,7 +1010,7 @@ export function AdminWorkspace({ segments }: { segments: string[] }) {
                     : game.allowMultiplePatterns ? [...current, patternId] : [patternId])}
                   onCellToggle={(cell) => setSelectedCells((current) => current.includes(cell) ? current.filter((item) => item !== cell) : [...current, cell])}
                   onNameChange={setCustomPatternName}
-                  onAssign={assignPatterns}
+                  onAssign={() => assignPatterns()}
                   onCreate={saveCustomPattern}
                   onNavigate={navigate}
                 />
