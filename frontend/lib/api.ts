@@ -185,6 +185,7 @@ interface ApiErrorBody {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 let accessToken: string | null = null;
+let refreshPromise: Promise<AuthPayload> | null = null;
 
 async function request<T>(
   path: string,
@@ -207,12 +208,8 @@ async function request<T>(
   });
 
   if (response.status === 401 && retry && path !== '/auth/login' && path !== '/auth/refresh') {
-    const refreshed = await request<ApiResponse<AuthPayload>>('/auth/refresh', {
-      method: 'POST',
-      body: JSON.stringify({ sessionId: window.sessionStorage.getItem('sessionId') }),
-    }, false);
-    accessToken = refreshed.data.accessToken;
-    return request<T>(path, options, false);
+    const refreshed = await refreshAuthSession();
+    return request<T>(path, options, false, refreshed.accessToken);
   }
 
   if (!response.ok) {
@@ -222,6 +219,30 @@ async function request<T>(
 
   if (response.status === 204) return null as T;
   return response.json() as Promise<T>;
+}
+
+function refreshAuthSession(): Promise<AuthPayload> {
+  if (refreshPromise) return refreshPromise;
+
+  const sessionId = window.sessionStorage.getItem('sessionId');
+  if (!sessionId) {
+    return Promise.reject(new Error(translateApiError('UNAUTHENTICATED', readSavedLanguage())));
+  }
+
+  refreshPromise = request<ApiResponse<AuthPayload>>('/auth/refresh', {
+    method: 'POST',
+    body: JSON.stringify({ sessionId }),
+  }, false, null)
+    .then(({ data }) => {
+      accessToken = data.accessToken;
+      window.sessionStorage.setItem('sessionId', data.sessionId);
+      return data;
+    })
+    .finally(() => {
+      refreshPromise = null;
+    });
+
+  return refreshPromise;
 }
 
 export async function login(email: string, password: string): Promise<User> {
@@ -235,15 +256,9 @@ export async function login(email: string, password: string): Promise<User> {
 }
 
 export async function restoreSession(): Promise<User | null> {
-  const sessionId = window.sessionStorage.getItem('sessionId');
-  if (!sessionId) return null;
-  const result = await request<ApiResponse<AuthPayload>>('/auth/refresh', {
-    method: 'POST',
-    body: JSON.stringify({ sessionId }),
-  }, false);
-  accessToken = result.data.accessToken;
-  window.sessionStorage.setItem('sessionId', result.data.sessionId);
-  return result.data.user;
+  if (!window.sessionStorage.getItem('sessionId')) return null;
+  const result = await refreshAuthSession();
+  return result.user;
 }
 
 export async function logout(): Promise<void> {
