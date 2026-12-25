@@ -38,8 +38,8 @@ database network access before deployment.
    ```
 
    `FRONTEND_URL` must exactly match the primary frontend origin and have no
-   trailing    slash. The configured frontend origin and `https://bingodee.vercel.app` are
-   allowed for browser and Socket.IO connections. Use the database username,
+   trailing slash. The configured frontend origin and `https://bingodee.vercel.app`
+   are allowed for browser and Socket.IO connections. Use the database username,
    database name, and password shown in Plesk's **Databases** section; this is
    not the FTP/system user password. Percent-encode URL-reserved characters in
    the database password.
@@ -57,10 +57,13 @@ database network access before deployment.
    use the migrations instead of importing SQL. If the full schema was
    imported manually through phpMyAdmin, baseline both migrations using the
    one-time commands in the root README.
-7. Temporarily configure `BOOTSTRAP_ADMIN_NAME`,
-   `BOOTSTRAP_ADMIN_EMAIL`, and `BOOTSTRAP_ADMIN_PASSWORD` in Plesk, then run
-   `npm run seed` once. Use a unique password of at least 12 characters and
-   remove these variables afterward.
+7. To create or reset the bootstrap administrator, temporarily set
+   `BOOTSTRAP_ADMIN_NAME`, `BOOTSTRAP_ADMIN_EMAIL`, and
+   `BOOTSTRAP_ADMIN_PASSWORD` in Plesk. Use the admin email to sign in and a
+   new unique password of at least 12 characters, then run `npm run seed` from
+   the backend application root. Seeding updates the matching account's name,
+   password, role, and active status. Remove the bootstrap variables after the
+   command completes.
 8. Restart the app, review Plesk logs, and request `/health/ready`. It returns
    success only when MySQL is reachable. `/health` is a liveness endpoint and
    does not check the database.

@@ -952,6 +952,31 @@ progress::-webkit-progress-value { border-radius: 20px; background: linear-gradi
   background: radial-gradient(ellipse at 51% 42%, rgba(153, 112, 214, .25), transparent 45%), linear-gradient(145deg, #f7f2fd, #e8ddf5);
 }
 
+:is(.theme-dark, .theme-light) .login-art {
+  border-left-color: var(--line);
+  background:
+    radial-gradient(ellipse at 51% 42%, rgba(153, 112, 214, .24), transparent 42%),
+    linear-gradient(155deg, #f5effb, #e7dcf3 72%, #f1e8f8);
+}
+
+:is(.theme-dark, .theme-light) .login-art::before {
+  border-color: rgba(112, 75, 159, .16);
+}
+
+:is(.theme-dark, .theme-light) .login-art::after {
+  border-color: rgba(112, 75, 159, .1);
+}
+
+:is(.theme-dark, .theme-light) .login-art .art-caption > span {
+  color: #68409f;
+}
+
+:is(.theme-dark, .theme-light) .alert {
+  border-color: rgba(165, 48, 65, .25);
+  background: #f9e5e8;
+  color: #842b39;
+}
+
 :is(.theme-dark, .theme-light) .sidebar,
 :is(.theme-dark, .theme-light) .stat-card,
 :is(.theme-dark, .theme-light) .event-card,

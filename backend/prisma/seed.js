@@ -16,7 +16,12 @@ async function main() {
   const passwordHash = await bcrypt.hash(BOOTSTRAP_ADMIN_PASSWORD, 12);
   await prisma.user.upsert({
     where: { email: BOOTSTRAP_ADMIN_EMAIL.trim().toLowerCase() },
-    update: {},
+    update: {
+      name: BOOTSTRAP_ADMIN_NAME.trim(),
+      passwordHash,
+      role: 'SUPER_ADMIN',
+      status: 'ACTIVE',
+    },
     create: {
       name: BOOTSTRAP_ADMIN_NAME.trim(),
       email: BOOTSTRAP_ADMIN_EMAIL.trim().toLowerCase(),
