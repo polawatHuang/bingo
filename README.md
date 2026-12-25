@@ -81,11 +81,13 @@ Choose one of these options for an empty MySQL database:
    environment and run `npm run db:deploy` from `backend/`. This applies the
    checked-in migrations and records their history.
 2. **phpMyAdmin import:** in Plesk, open phpMyAdmin and select the target
-   database, then import [`database/mysql-schema.sql`](./database/mysql-schema.sql).
-   This SQL is generated from the full Prisma schema and creates every
-   application table; import it only once into an empty database. If you import it
-   manually and will later use Prisma migrations, configure `DATABASE_URL`
-   for that same database and baseline the initial migration once:
+   database, then import exactly one of
+   [`database/mysql-schema.sql`](./database/mysql-schema.sql) (current schema
+   snapshot) or [`database/migrations.sql`](./database/migrations.sql)
+   (all migrations in order). Both create the current application schema;
+   import only once into an empty database. If you import either file manually
+   and will later use Prisma migrations, configure `DATABASE_URL` for that same
+   database and baseline the migrations once:
 
    ```powershell
    cd backend
