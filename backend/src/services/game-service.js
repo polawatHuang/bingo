@@ -384,7 +384,10 @@ export async function getPublicJoinInfo(prisma, token) {
     where: { publicToken: token },
     include: { event: { select: { name: true, description: true, logoUrl: true, coverUrl: true, location: true, eventDate: true } } },
   });
-  if (!game || game.status === 'DRAFT') throw new HttpError(404, 'Game not found.', 'NOT_FOUND');
+  if (!game) throw new HttpError(404, 'Game not found.', 'NOT_FOUND');
+  if (game.status === 'DRAFT') {
+    throw new HttpError(409, 'Game registration is not open yet.', 'GAME_NOT_OPEN');
+  }
   return {
     id: game.id,
     name: game.name,

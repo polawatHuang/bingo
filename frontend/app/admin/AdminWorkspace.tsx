@@ -201,6 +201,9 @@ const labels = {
     claimChecking: 'กำลังตรวจสอบบัตร…',
     claimVerified: 'ยืนยันผู้ชนะแล้ว!',
     scanJoin: 'สแกนเพื่อเข้าร่วมเกม',
+    qrNotReady: 'QR จะใช้งานได้หลังเปิดรับสมัคร',
+    draftJoinHint: 'เกมยังเป็นฉบับร่าง ผู้เล่นยังเข้าร่วมไม่ได้ ตั้งค่ารูปแบบให้ครบทุกรอบ แล้วกดเปิดรับผู้เล่น',
+    patternsBeforePublish: 'ต้องกำหนดรูปแบบชนะอย่างน้อย 1 แบบให้ทุกรอบก่อนเปิดรับสมัคร',
   },
   en: {
     overview: 'Overview',
@@ -335,6 +338,9 @@ const labels = {
     claimChecking: 'Verifying your card…',
     claimVerified: 'Winner verified!',
     scanJoin: 'Scan to join the game',
+    qrNotReady: 'QR is available after registration opens',
+    draftJoinHint: 'This game is still a draft. Configure every round, then open registration before players can join.',
+    patternsBeforePublish: 'Assign at least one winning pattern to every round before opening registration.',
   },
 } satisfies Record<Language, Record<string, string>>;
 
@@ -1322,6 +1328,7 @@ function GameDetailView({
   onQrDownload: (type: 'png' | 'svg') => void;
   onNavigate: (path: string) => void;
 }) {
+  const allRoundsReady = rounds.length === game.totalRounds && rounds.every((round) => round.patterns.length > 0);
   const initial: GameInput = {
     name: game.name,
     maxPlayers: game.maxPlayers,
@@ -1349,16 +1356,25 @@ function GameDetailView({
           <div className="form-actions"><button className="button-primary" type="submit" disabled={busy || game.status !== 'DRAFT'}>{text.save}</button></div>
         </form>
         <section className="qr-card">
-          <span className="eyebrow">{text.scanJoin}</span>
+          <span className="eyebrow">{game.status === 'DRAFT' ? text.qrNotReady : text.scanJoin}</span>
           {qrDataUrl ? <img className="game-qr" src={qrDataUrl} alt={text.scanJoin} /> : <div className="qr-placeholder">QR</div>}
           <label className="admin-field">{text.joinLink}<input readOnly value={joinUrl} /></label>
           <div className="qr-actions"><button className="button-secondary" onClick={onCopy}>{text.copyLink}</button><button className="button-secondary" onClick={() => onQrDownload('png')}>{text.downloadPng}</button><button className="button-secondary" onClick={() => onQrDownload('svg')}>{text.downloadSvg}</button></div>
+          {game.status === 'DRAFT' && (
+            <div className="qr-draft-state">
+              <p>{text.draftJoinHint}</p>
+              <div className="qr-actions">
+                <button className="button-secondary" type="button" onClick={() => onNavigate(`/admin/games/${game.id}/patterns`)}>{text.patterns}</button>
+                <button className="button-primary" type="button" onClick={onPublish} disabled={busy || !allRoundsReady}>{text.publish}</button>
+              </div>
+              {!allRoundsReady && <p className="qr-draft-hint">{text.patternsBeforePublish}</p>}
+            </div>
+          )}
           {game.status === 'DRAFT' && <button className="text-action" onClick={onRegenerate}>{text.rotateQr}</button>}
           <div className="seat-meter"><div><span>{text.playerCount}</span><strong>{game.playerCount} / {game.maxPlayers}</strong></div><progress max={game.maxPlayers} value={game.playerCount} /></div>
         </section>
       </div>
       <div className="game-card-actions game-section-actions">
-        {game.status === 'DRAFT' && <button className="button-primary" onClick={onPublish} disabled={rounds.length !== game.totalRounds || rounds.some((round) => round.patterns.length === 0)}>{text.publish}</button>}
         {game.status === 'REGISTRATION_OPEN' && <button className="button-secondary" onClick={onClose}>{text.closeRegistration}</button>}
         <button className="button-secondary" onClick={() => onNavigate(`/admin/games/${game.id}/patterns`)}>{text.openPatterns}</button>
         <button className="button-secondary" onClick={() => onNavigate(`/admin/games/${game.id}/rounds`)}>{text.openRounds}</button>

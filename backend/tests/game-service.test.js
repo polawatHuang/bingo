@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, drawNumber, updateRoundPatterns } from '../src/services/game-service.js';
+import { createGame, drawNumber, getPublicJoinInfo, updateRoundPatterns } from '../src/services/game-service.js';
 
 test('game creation uses configured default rounds when totalRounds is omitted', async () => {
   let createdGame;
@@ -61,6 +61,19 @@ test('a round accepts multiple winning patterns even for games created with the 
   );
 
   assert.deepEqual(updatedPatterns, ['pattern-1', 'pattern-2']);
+});
+
+test('a draft game join link reports that registration must be opened instead of not found', async () => {
+  const prisma = {
+    game: {
+      findUnique: async () => ({ id: 'game-1', status: 'DRAFT' }),
+    },
+  };
+
+  await assert.rejects(
+    getPublicJoinInfo(prisma, 'public-token'),
+    (error) => error.status === 409 && error.code === 'GAME_NOT_OPEN',
+  );
 });
 
 test('draw automatically marks cards for disconnected players', async () => {

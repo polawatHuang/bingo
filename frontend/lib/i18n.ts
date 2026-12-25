@@ -291,6 +291,10 @@ const apiErrors: Record<string, Record<Language, string>> = {
     th: 'ไม่พบข้อมูลที่ต้องการ',
     en: 'The requested item could not be found.',
   },
+  GAME_NOT_OPEN: {
+    th: 'เกมนี้ยังไม่เปิดรับสมัคร ผู้จัดต้องกด “เปิดรับผู้เล่น” ก่อนจึงจะเข้าร่วมได้',
+    en: 'This game is not open for registration yet. Ask the organizer to open registration before joining.',
+  },
   CONFLICT: {
     th: 'ไม่สามารถบันทึกได้ เนื่องจากข้อมูลมีการเปลี่ยนแปลงหรือถูกใช้งานอยู่',
     en: 'This item cannot be changed because it is in use or has changed.',
