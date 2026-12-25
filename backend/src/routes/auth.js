@@ -24,7 +24,7 @@ function cookieOptions(config) {
   return {
     httpOnly: true,
     secure: config.cookieSecure,
-    sameSite: 'strict',
+    sameSite: config.NODE_ENV === 'production' ? 'none' : 'strict',
     path: '/api/v1/auth',
     maxAge: config.REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000,
   };

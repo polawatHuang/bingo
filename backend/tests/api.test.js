@@ -14,7 +14,12 @@ const config = {
   cookieSecure: false,
 };
 
-function createTestApp({ role = 'ORGANIZER', userId = 'organizer-1', prismaOverrides = {} } = {}) {
+function createTestApp({
+  role = 'ORGANIZER',
+  userId = 'organizer-1',
+  prismaOverrides = {},
+  configOverrides = {},
+} = {}) {
   const user = {
     id: userId,
     name: 'Test Organizer',
@@ -41,7 +46,7 @@ function createTestApp({ role = 'ORGANIZER', userId = 'organizer-1', prismaOverr
     { subject: userId, expiresIn: '15m' },
   );
 
-  return { app: createApp({ prisma, config }), token, prisma };
+  return { app: createApp({ prisma, config: { ...config, ...configOverrides } }), token, prisma };
 }
 
 test('health endpoint is available without a database session', async () => {
@@ -113,6 +118,36 @@ test('login issues a short-lived access token and stores only a refresh-token ha
   assert.match(cookie, /HttpOnly/i);
   assert.match(cookie, /SameSite=Strict/i);
   assert.equal(createdSession.refreshTokenHash, hashRefreshToken(refreshToken));
+});
+
+test('production login uses a secure cross-site cookie for the separate Vercel frontend', async () => {
+  const passwordHash = await bcrypt.hash('a-long-test-password', 4);
+  const user = {
+    id: 'admin-1',
+    name: 'Platform Admin',
+    email: 'admin@example.com',
+    passwordHash,
+    role: 'SUPER_ADMIN',
+    status: 'ACTIVE',
+  };
+  const { app } = createTestApp({
+    role: 'SUPER_ADMIN',
+    userId: user.id,
+    configOverrides: { NODE_ENV: 'production', cookieSecure: true },
+    prismaOverrides: {
+      user: { findUnique: async () => user },
+      session: { create: async ({ data }) => data },
+    },
+  });
+  const response = await request(app)
+    .post('/api/v1/auth/login')
+    .set('Origin', 'https://bingodee.vercel.app')
+    .send({ email: user.email, password: 'a-long-test-password' });
+  const cookie = response.headers['set-cookie'][0];
+
+  assert.equal(response.status, 200);
+  assert.match(cookie, /SameSite=None/i);
+  assert.match(cookie, /Secure/i);
 });
 
 test('event access is scoped to the authenticated organizer', async () => {
