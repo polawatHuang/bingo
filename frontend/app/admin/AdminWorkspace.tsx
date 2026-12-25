@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { CSSProperties, FormEvent, ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import QRCode from 'qrcode';
+import { useToast } from '../toast-provider';
 import {
   addGameRound,
   closeGameRegistration,
@@ -445,6 +446,7 @@ function BingoCard({
 
 export function AdminWorkspace({ segments }: { segments: string[] }) {
   const router = useRouter();
+  const toast = useToast();
   const language = useSyncExternalStore(subscribeToPreferenceChanges, readSavedLanguage, getServerLanguage);
   const theme = useSyncExternalStore(subscribeToPreferenceChanges, readSavedTheme, getServerTheme);
   const copy = getCopy(language);
@@ -455,8 +457,12 @@ export function AdminWorkspace({ segments }: { segments: string[] }) {
   const [pageLoading, setPageLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [creatingGameForEventId, setCreatingGameForEventId] = useState<string | null>(null);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const setError = useCallback((message: string) => {
+    if (message) toast.error(message);
+  }, [toast]);
+  const setNotice = useCallback((message: string) => {
+    if (message) toast.success(message);
+  }, [toast]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [overview, setOverview] = useState<Awaited<ReturnType<typeof getAdminOverview>>['data'] | null>(null);
@@ -503,7 +509,7 @@ export function AdminWorkspace({ segments }: { segments: string[] }) {
         if (mounted) setAuthLoading(false);
       });
     return () => { mounted = false; };
-  }, []);
+  }, [setError]);
 
   useEffect(() => {
     if (!user || route === 'login') return;
@@ -578,7 +584,7 @@ export function AdminWorkspace({ segments }: { segments: string[] }) {
     }
     loadPage();
     return () => { mounted = false; };
-  }, [user, route, eventId, gameId, search]);
+  }, [user, route, eventId, gameId, search, setError]);
 
   useEffect(() => {
     if (!game?.publicToken || !route.startsWith(`games/${game.id}`)) return;
@@ -588,21 +594,21 @@ export function AdminWorkspace({ segments }: { segments: string[] }) {
       errorCorrectionLevel: 'H',
       color: { dark: '#251742', light: '#fffaf0' },
     }).then(setQrDataUrl).catch((qrError: unknown) => setError(readableError(qrError, language)));
-  }, [game?.id, game?.publicToken, route, language]);
+  }, [game?.id, game?.publicToken, route, language, setError]);
 
   useEffect(() => {
     if (!gameId || !route.endsWith('/control') || !getAccessToken()) return;
     const socket = connectGameSocket(gameId, 'admin');
     socket.on('game:state', (nextState: PublicGameState) => setGameState(nextState));
-    socket.on('round:started', () => setNotice(language === 'th' ? 'เริ่มรอบแล้ว' : 'Round started'));
-    socket.on('number:drawn', (draw: { number: number }) => setNotice(language === 'th' ? `จับได้เลข ${draw.number}` : `Number ${draw.number} was drawn`));
+    socket.on('round:started', () => toast.info(language === 'th' ? 'เริ่มรอบแล้ว' : 'Round started'));
+    socket.on('number:drawn', (draw: { number: number }) => toast.info(language === 'th' ? `จับได้เลข ${draw.number}` : `Number ${draw.number} was drawn`));
     socket.on('winner:revealed', () => {
-      setNotice(language === 'th' ? 'มีผู้ชนะแล้ว!' : 'A winner has been verified!');
+      toast.success(language === 'th' ? 'มีผู้ชนะแล้ว!' : 'A winner has been verified!');
       listGameWinners(gameId).then((result) => setWinners(result.data)).catch((loadError: unknown) => setError(readableError(loadError, language)));
     });
     socket.on('connect_error', () => setError(language === 'th' ? 'เชื่อมต่อเกมสดไม่สำเร็จ' : 'Could not connect to the live game.'));
     return () => { socket.disconnect(); };
-  }, [gameId, route, language]);
+  }, [gameId, route, language, setError, toast]);
 
   async function handleLogin(formEvent: FormEvent<HTMLFormElement>) {
     formEvent.preventDefault();
@@ -938,7 +944,6 @@ export function AdminWorkspace({ segments }: { segments: string[] }) {
           <span className="eyebrow">{copy.login.eyebrow}</span>
           <h1>{text.login}</h1>
           <p className="muted">{copy.login.description}</p>
-          {error && <div className="alert" role="alert">{error}</div>}
           <form className="login-form" onSubmit={handleLogin}>
             <FormField label={text.email}><input name="email" type="email" autoComplete="username" required value={email} onChange={(input) => setEmail(input.target.value)} /></FormField>
             <FormField label={text.password}><input name="password" type="password" autoComplete="current-password" required value={password} onChange={(input) => setPassword(input.target.value)} /></FormField>
@@ -991,8 +996,6 @@ export function AdminWorkspace({ segments }: { segments: string[] }) {
           </div>
         </header>
         <div className="content admin-content">
-          {error && <div className="alert" role="alert">{error}</div>}
-          {notice && <div className="notice-banner" role="status">{notice}<button type="button" onClick={() => setNotice('')}>×</button></div>}
           {pageLoading ? <div className="center-screen inline-loading"><div className="loader" /><span>{text.loading}</span></div> : (
             <>
               {(route === '' || route === 'dashboard') && <DashboardView overview={overview} events={events} text={text} language={language} onNavigate={navigate} />}
@@ -1668,7 +1671,6 @@ export function JoinScreen({
   onSubmit,
   onLoadError,
   busy,
-  error,
 }: {
   token: string;
   language: Language;
@@ -1676,7 +1678,6 @@ export function JoinScreen({
   onSubmit: (event: FormEvent<HTMLFormElement>, token: string) => void;
   onLoadError: (message: string) => void;
   busy: boolean;
-  error: string;
 }) {
   const text = labels[language];
   const [info, setInfo] = useState<Awaited<ReturnType<typeof getJoinInfo>>['data'] | null>(null);
@@ -1689,7 +1690,7 @@ export function JoinScreen({
     return () => { mounted = false; };
   }, [token, language, onLoadError]);
   if (loading) return <main className={`center-screen theme-${theme}`}><div className="loader" /><span>{text.loading}</span></main>;
-  if (!info) return <main className={`public-game-shell theme-${theme}`}><div className="public-panel"><span className="eyebrow">BINGODEE</span><h1>{error || (language === 'th' ? 'ไม่พบเกมนี้' : 'Game not found')}</h1><Link className="button-primary" href="/">{text.back}</Link></div></main>;
+  if (!info) return <main className={`public-game-shell theme-${theme}`}><div className="public-panel"><span className="eyebrow">BINGODEE</span><h1>{language === 'th' ? 'ไม่สามารถเปิดเกมได้' : 'Unable to open this game'}</h1><Link className="button-primary" href="/">{text.back}</Link></div></main>;
   return (
     <main className={`public-game-shell theme-${theme}`}>
       <section className="join-panel">
@@ -1698,7 +1699,6 @@ export function JoinScreen({
         <span className="eyebrow">{info.event.name}</span><h1>{info.name}</h1>
         <p>{info.event.description}</p>
         <div className="join-count"><span>{text.playerCount}</span><strong>{info.playerCount} / {info.maxPlayers}</strong><progress max={info.maxPlayers} value={info.playerCount} /></div>
-        {error && <div className="alert" role="alert">{error}</div>}
         {info.status === 'REGISTRATION_OPEN' && info.remainingSeats > 0
           ? <form className="join-form" onSubmit={(event) => onSubmit(event, token)}><FormField label={language === 'th' ? 'ชื่อที่ใช้ในเกม' : 'Display name'}><input name="displayName" required maxLength={120} autoComplete="nickname" /></FormField><button className="button-primary full-width" type="submit" disabled={busy}>{busy ? text.loading : language === 'th' ? 'เข้าร่วมเกม' : 'Join the game'}<span>→</span></button></form>
           : <div className="alert" role="status">{info.status === 'REGISTRATION_OPEN' ? (language === 'th' ? 'ผู้เล่นครบจำนวนแล้ว' : 'The game is full') : (language === 'th' ? 'เกมยังไม่เปิดรับสมัคร' : 'Registration is closed')}</div>}
@@ -1713,20 +1713,16 @@ export function PlayerRoom({
   showCard,
   language,
   theme,
-  error,
-  notice,
-  setError,
-  setNotice,
+  onError,
+  onNotice,
   onClaim,
 }: {
   gameId: string;
   showCard: boolean;
   language: Language;
   theme: Theme;
-  error: string;
-  notice: string;
-  setError: (message: string) => void;
-  setNotice: (message: string) => void;
+  onError: (message: string) => void;
+  onNotice: (message: string) => void;
   onClaim: (state: PlayerGameState) => void;
 }) {
   const text = labels[language];
@@ -1758,7 +1754,7 @@ export function PlayerRoom({
           countdownTimers.push(...triggerCountdown(setCountdown));
           getPlayerGameState(gameId)
             .then((nextState) => { if (mounted) setState(nextState.data); })
-            .catch((loadError: unknown) => { if (mounted) setError(readableError(loadError, language)); });
+            .catch((loadError: unknown) => { if (mounted) onError(readableError(loadError, language)); });
         });
         socket.on('number:drawn', (draw: { number: number }) => {
           setReveal(draw.number);
@@ -1773,10 +1769,10 @@ export function PlayerRoom({
             return { ...current, card: { ...current.card, marks: [...marks.values()] } };
           });
         });
-        socket.on('winner:revealed', () => setNotice(text.claimVerified));
+        socket.on('winner:revealed', () => onNotice(text.claimVerified));
       })
       .catch((loadError: unknown) => {
-        if (mounted) setError(readableError(loadError, language));
+        if (mounted) onError(readableError(loadError, language));
       })
       .finally(() => {
         if (mounted) setLoading(false);
@@ -1786,7 +1782,7 @@ export function PlayerRoom({
       countdownTimers.forEach((timer) => window.clearTimeout(timer));
       socket?.disconnect();
     };
-  }, [gameId, language, setError, setNotice, text.claimVerified]);
+  }, [gameId, language, onError, onNotice, text.claimVerified]);
   if (loading) return <main className={`center-screen theme-${theme}`}><div className="loader" /><span>{text.loading}</span></main>;
   if (!state) return <main className={`public-game-shell theme-${theme}`}><div className="public-panel"><span className="eyebrow">BINGODEE</span><h1>{text.unauthorized}</h1><Link className="button-primary" href="/">{text.back}</Link></div></main>;
   const round = state.game.rounds.find((item) => item.id === state.activeRoundId) ?? state.game.rounds[0];
@@ -1798,7 +1794,6 @@ export function PlayerRoom({
     <main className={`player-shell theme-${theme} theme-${state.game.theme.toLowerCase().replaceAll('_', '-')}`}>
       <header className="player-topbar"><Link className="brand" href="/"><span className="brand-mark">B</span><span>BINGO<span className="brand-light">DEE</span></span></Link><div><span className={`connection-dot${connected ? ' online' : ''}`} /><span>{connected ? 'LIVE' : text.connectionLabel}</span><button className="sound-switch" onClick={() => setSound((value) => !value)}>{sound ? '♪' : '🔇'}</button></div></header>
       <section className="player-heading"><span className="eyebrow">{state.game.event.name}</span><h1>{state.game.name}</h1><p>{text.round} {round?.roundNumber ?? '—'} · {round?.status ?? state.game.status.replaceAll('_', ' ')}</p></section>
-      {error && <div className="alert" role="alert">{error}</div>}{notice && <div className="winner-toast" role="status">♛ {notice}</div>}
       {reveal !== null && <div className="cinematic-reveal"><div className="reveal-ball"><span>{bingoLetter(reveal)}</span><strong>{reveal}</strong></div></div>}
       <div className={`player-game-layout${showCard ? ' card-focus' : ''}`}>
         <section className="player-card-panel"><div className="player-card-title"><div><span className="eyebrow">{text.card} #{state.card?.cardNumber}</span><h2>{language === 'th' ? 'บัตรบิงโกของคุณ' : 'Your Bingo card'}</h2></div><Link href={`/player/${gameId}/card`} className="text-action">{text.fullscreen} ↗</Link></div>
@@ -1860,8 +1855,8 @@ export function ProjectorScreen({
   theme: Theme;
 }) {
   const text = labels[language];
+  const toast = useToast();
   const [state, setState] = useState<PublicGameState | null>(null);
-  const [error, setError] = useState('');
   const [connected, setConnected] = useState(false);
   const [reveal, setReveal] = useState<number | null>(null);
   const [countdown, setCountdown] = useState<number | 'GO!' | null>(null);
@@ -1890,14 +1885,14 @@ export function ProjectorScreen({
         });
       })
       .catch((loadError: unknown) => {
-        if (mounted) setError(readableError(loadError, language));
+        if (mounted) toast.error(readableError(loadError, language));
       });
     return () => {
       mounted = false;
       countdownTimers.forEach((timer) => window.clearTimeout(timer));
       socket?.disconnect();
     };
-  }, [gameId, language]);
+  }, [gameId, language, toast]);
   const activeRound = state?.rounds.find((round) => ['ACTIVE', 'PAUSED'].includes(round.status)) ?? state?.rounds[state.rounds.length - 1];
   const currentNumber = reveal ?? activeRound?.drawnNumbers[0]?.number ?? null;
   const winners = state?.rounds.flatMap((round) => round.winners.map((winner) => ({ ...winner, roundNumber: round.roundNumber }))) ?? [];
@@ -1915,7 +1910,6 @@ export function ProjectorScreen({
   return (
     <main className={`projector-shell theme-${theme} theme-${state?.theme.toLowerCase().replaceAll('_', '-') ?? ''}`}>
       <header className="projector-toolbar"><Link className="brand" href="/"><span className="brand-mark">B</span><span>BINGO<span className="brand-light">DEE</span></span></Link><span>{state?.event.name ?? 'BINGODEE'}</span><div><span className={`connection-dot${connected ? ' online' : ''}`} />{connected ? 'LIVE' : text.connectionLabel}<button className="sound-switch" onClick={() => setSound((value) => !value)}>{sound ? '♪' : '🔇'}</button><button className="sound-switch" onClick={() => document.documentElement.requestFullscreen()}>{text.fullscreen}</button></div></header>
-      {error && <div className="alert" role="alert">{error}</div>}
       {winners.length > 0 && <div className="projector-winner-banner"><span>♛</span><div><span className="eyebrow">{text.winner}</span><strong>{winners.map((winner) => winner.player.displayName).join(' · ')}</strong></div><Link href={`/display/${gameId}/winners`}>{text.results} →</Link></div>}
       <section className="projector-main">
         <aside className="projector-round-info"><span className="eyebrow">{text.activeRound}</span><strong>{activeRound?.roundNumber ?? '—'} / {state?.totalRounds ?? '—'}</strong><div className="projector-pattern">{activeRound?.patterns.map((pattern) => <span key={pattern.id}>{pattern.name}</span>)}</div><span className={`status-badge status-${activeRound?.status.toLowerCase() ?? 'draft'}`}>{activeRound?.status ?? state?.status}</span></aside>

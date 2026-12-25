@@ -2,6 +2,7 @@
 
 import { useCallback, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import { useToast } from './toast-provider';
 import {
   claimPlayerBingo,
   joinGame,
@@ -23,28 +24,27 @@ import {
 
 export function JoinClient({ token }: { token: string }) {
   const router = useRouter();
+  const toast = useToast();
   const language = useSyncExternalStore(subscribeToPreferenceChanges, readSavedLanguage, getServerLanguage);
   const theme = useSyncExternalStore(subscribeToPreferenceChanges, readSavedTheme, getServerTheme);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
 
   const handleSubmit = useCallback(async (event: FormEvent<HTMLFormElement>, joinToken: string) => {
     event.preventDefault();
     setBusy(true);
-    setError('');
     try {
       const form = new FormData(event.currentTarget);
       const result = await joinGame(joinToken, String(form.get('displayName') ?? '').trim());
       savePlayerSession(result.data.player.gameId, result.data.player.id, result.data.playerToken);
       router.push(`/player/${result.data.player.gameId}`);
     } catch (joinError) {
-      setError(joinError instanceof Error ? joinError.message : 'Could not join this game.');
+      toast.error(joinError instanceof Error ? joinError.message : 'Could not join this game.');
     } finally {
       setBusy(false);
     }
-  }, [router]);
+  }, [router, toast]);
 
-  const handleLoadError = useCallback((message: string) => setError(message), []);
+  const handleLoadError = useCallback((message: string) => toast.error(message), [toast]);
 
   return (
     <JoinScreen
@@ -54,24 +54,24 @@ export function JoinClient({ token }: { token: string }) {
       onSubmit={handleSubmit}
       onLoadError={handleLoadError}
       busy={busy}
-      error={error}
     />
   );
 }
 
 export function PlayerClient({ gameId, showCard = false }: { gameId: string; showCard?: boolean }) {
+  const toast = useToast();
   const language = useSyncExternalStore(subscribeToPreferenceChanges, readSavedLanguage, getServerLanguage);
   const theme = useSyncExternalStore(subscribeToPreferenceChanges, readSavedTheme, getServerTheme);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const reportError = useCallback((message: string) => toast.error(message), [toast]);
+  const reportSuccess = useCallback((message: string) => toast.success(message), [toast]);
 
   async function handleClaim(state: PlayerGameState) {
     if (!state.activeRoundId) return;
     try {
       await claimPlayerBingo(state.game.id, state.player.id, state.activeRoundId);
-      setNotice(language === 'th' ? 'ตรวจสอบบิงโกแล้ว' : 'Your Bingo claim was verified.');
+      reportSuccess(language === 'th' ? 'ตรวจสอบบิงโกแล้ว' : 'Your Bingo claim was verified.');
     } catch (claimError) {
-      setError(claimError instanceof Error ? claimError.message : 'Could not verify your Bingo claim.');
+      reportError(claimError instanceof Error ? claimError.message : 'Could not verify your Bingo claim.');
     }
   }
 
@@ -81,10 +81,8 @@ export function PlayerClient({ gameId, showCard = false }: { gameId: string; sho
       showCard={showCard}
       language={language}
       theme={theme}
-      error={error}
-      notice={notice}
-      setError={setError}
-      setNotice={setNotice}
+      onError={reportError}
+      onNotice={reportSuccess}
       onClaim={handleClaim}
     />
   );

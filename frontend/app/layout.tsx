@@ -1,6 +1,7 @@
 import { Prompt } from 'next/font/google';
 import './globals.css';
 import type { ReactNode } from 'react';
+import { ToastProvider } from './toast-provider';
 
 const prompt = Prompt({
   subsets: ['latin', 'thai'],
@@ -17,7 +18,9 @@ export const metadata = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
-      <body className={prompt.variable}>{children}</body>
+      <body className={prompt.variable}>
+        <ToastProvider>{children}</ToastProvider>
+      </body>
     </html>
   );
 }
