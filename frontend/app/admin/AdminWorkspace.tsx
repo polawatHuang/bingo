@@ -1693,10 +1693,13 @@ export function JoinScreen({
   if (!info) return <main className={`public-game-shell theme-${theme}`}><div className="public-panel"><span className="eyebrow">BINGODEE</span><h1>{language === 'th' ? 'ไม่สามารถเปิดเกมได้' : 'Unable to open this game'}</h1><Link className="button-primary" href="/">{text.back}</Link></div></main>;
   return (
     <main className={`public-game-shell theme-${theme}`}>
-      <section className="join-panel">
+      <section className={`join-panel${info.event.coverUrl ? ' has-cover' : ''}`}>
         {info.event.coverUrl && <img className="join-cover" src={info.event.coverUrl} alt="" />}
-        {info.event.logoUrl && <img className="join-logo" src={info.event.logoUrl} alt="" />}
-        <span className="eyebrow">{info.event.name}</span><h1>{info.name}</h1>
+        <div className={`join-event-meta${info.event.logoUrl ? ' has-logo' : ''}`}>
+          {info.event.logoUrl && <img className="join-logo" src={info.event.logoUrl} alt="" />}
+          <span className="eyebrow">{info.event.name}</span>
+        </div>
+        <h1>{info.name}</h1>
         <p>{info.event.description}</p>
         <div className="join-count"><span>{text.playerCount}</span><strong>{info.playerCount} / {info.maxPlayers}</strong><progress max={info.maxPlayers} value={info.playerCount} /></div>
         {info.status === 'REGISTRATION_OPEN' && info.remainingSeats > 0
