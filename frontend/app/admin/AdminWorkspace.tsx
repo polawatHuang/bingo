@@ -109,7 +109,6 @@ const labels = {
     maximum: 'สูงสุด',
     freeCenter: 'ช่องกลางฟรี',
     multipleWinners: 'รองรับผู้ชนะหลายคน',
-    multiplePatterns: 'หลายรูปแบบต่อรอบ',
     cardMode: 'รูปแบบบัตร',
     fixedCard: 'ใช้บัตรเดิมทุกรอบ',
     newCard: 'สุ่มบัตรใหม่ทุกรอบ',
@@ -129,6 +128,7 @@ const labels = {
     rotateQr: 'สร้าง QR ใหม่',
     round: 'รอบ',
     selectPattern: 'เลือกรูปแบบชนะ',
+    multiplePatternHint: 'เลือกรูปแบบชนะได้มากกว่า 1 แบบในแต่ละรอบ',
     savePatterns: 'บันทึกรูปแบบรอบ',
     customPattern: 'รูปแบบกำหนดเอง',
     patternName: 'ชื่อรูปแบบ',
@@ -170,6 +170,8 @@ const labels = {
     completedEvents: 'อีเวนต์ที่จบแล้ว',
     recentActivity: 'กิจกรรมล่าสุด',
     noEvents: 'ยังไม่มีอีเวนต์ สร้างอีเวนต์แรกเพื่อเริ่มต้น',
+    createEventFirst: 'สร้างอีเวนต์ก่อน แล้วจึงเริ่มสร้างเกมและตั้งค่ารอบได้',
+    noGames: 'อีเวนต์นี้ยังไม่มีเกม สร้างเกมเพื่อเริ่มตั้งค่ารอบและบัตรบิงโก',
     noPlayers: 'ยังไม่มีผู้เล่น',
     noWinners: 'ยังไม่มีผู้ชนะที่ยืนยันแล้ว',
     eventGames: 'เกมในอีเวนต์นี้',
@@ -241,7 +243,6 @@ const labels = {
     maximum: 'Maximum',
     freeCenter: 'Free center cell',
     multipleWinners: 'Allow multiple winners',
-    multiplePatterns: 'Multiple patterns per round',
     cardMode: 'Card assignment',
     fixedCard: 'Same card each round',
     newCard: 'New card each round',
@@ -261,6 +262,7 @@ const labels = {
     rotateQr: 'Regenerate QR',
     round: 'Round',
     selectPattern: 'Choose winning pattern',
+    multiplePatternHint: 'Select more than one winning pattern for each round.',
     savePatterns: 'Save round patterns',
     customPattern: 'Custom pattern',
     patternName: 'Pattern name',
@@ -302,6 +304,8 @@ const labels = {
     completedEvents: 'Completed events',
     recentActivity: 'Recent activity',
     noEvents: 'No events yet. Create your first event to get started.',
+    createEventFirst: 'Create an event first, then add games and configure rounds.',
+    noGames: 'This event has no games yet. Create a game to configure rounds and Bingo cards.',
     noPlayers: 'No players have joined yet.',
     noWinners: 'No verified winners yet.',
     eventGames: 'Games for this event',
@@ -343,7 +347,7 @@ const initialGameInput: GameInput = {
   numberMax: 75,
   freeCenter: true,
   allowMultipleWinners: true,
-  allowMultiplePatterns: false,
+  allowMultiplePatterns: true,
   cardMode: 'FIXED_PER_GAME',
   drawingMode: 'MANUAL',
   drawIntervalSeconds: 8,
@@ -444,7 +448,7 @@ export function AdminWorkspace({ segments }: { segments: string[] }) {
   const [authLoading, setAuthLoading] = useState(true);
   const [pageLoading, setPageLoading] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [creatingGame, setCreatingGame] = useState(false);
+  const [creatingGameForEventId, setCreatingGameForEventId] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [email, setEmail] = useState('');
@@ -659,7 +663,7 @@ export function AdminWorkspace({ segments }: { segments: string[] }) {
       numberMax: Number(form.get('numberMax')),
       freeCenter: form.get('freeCenter') === 'on',
       allowMultipleWinners: form.get('allowMultipleWinners') === 'on',
-      allowMultiplePatterns: form.get('allowMultiplePatterns') === 'on',
+      allowMultiplePatterns: true,
       cardMode: String(form.get('cardMode')) as GameInput['cardMode'],
       drawingMode: String(form.get('drawingMode')) as GameInput['drawingMode'],
       drawIntervalSeconds: Number(form.get('drawIntervalSeconds')),
@@ -672,7 +676,7 @@ export function AdminWorkspace({ segments }: { segments: string[] }) {
     try {
       const result = await createGame(eventForGame, input);
       setGame(result.data);
-      setCreatingGame(false);
+      setCreatingGameForEventId(null);
       router.push(`/admin/games/${result.data.id}/patterns`);
     } catch (createError) {
       setError(readableError(createError, language));
@@ -694,7 +698,7 @@ export function AdminWorkspace({ segments }: { segments: string[] }) {
       numberMax: Number(form.get('numberMax')),
       freeCenter: form.get('freeCenter') === 'on',
       allowMultipleWinners: form.get('allowMultipleWinners') === 'on',
-      allowMultiplePatterns: form.get('allowMultiplePatterns') === 'on',
+      allowMultiplePatterns: true,
       cardMode: String(form.get('cardMode')) as GameInput['cardMode'],
       drawingMode: String(form.get('drawingMode')) as GameInput['drawingMode'],
       drawIntervalSeconds: Number(form.get('drawIntervalSeconds')),
@@ -807,7 +811,7 @@ export function AdminWorkspace({ segments }: { segments: string[] }) {
         cells: selectedCells,
       });
       setPatterns((current) => [...current, result.data]);
-      setSelectedPatternIds((current) => game.allowMultiplePatterns ? [...new Set([...current, result.data.id])] : [result.data.id]);
+      setSelectedPatternIds((current) => [...new Set([...current, result.data.id])]);
       setCustomPatternName('');
       setSelectedCells([]);
       setNotice(language === 'th' ? 'สร้างรูปแบบกำหนดเองแล้ว' : 'Custom pattern created.');
@@ -989,9 +993,9 @@ export function AdminWorkspace({ segments }: { segments: string[] }) {
               {route === 'events' && <EventsView events={events} text={text} language={language} onNavigate={navigate} onDelete={handleDeleteEvent} />}
               {route === 'events/create' && <EventFormView copy={copy} text={text} busy={busy} onSubmit={(form) => submitEvent(form, null)} />}
               {eventId && route === `events/${eventId}` && event && (
-                <EventDetailView event={event} games={games} text={text} language={language} onSubmit={(form) => submitEvent(form, event)} onCreateGame={() => setCreatingGame(true)} onNavigate={navigate} onDeleteEvent={() => handleDeleteEvent(event.id)} />
+                <EventDetailView event={event} games={games} text={text} language={language} onSubmit={(form) => submitEvent(form, event)} onCreateGame={() => setCreatingGameForEventId(event.id)} onNavigate={navigate} onDeleteEvent={() => handleDeleteEvent(event.id)} />
               )}
-              {route === 'games' && <GamesView games={games} events={events} text={text} onNavigate={navigate} />}
+              {route === 'games' && <GamesView games={games} events={events} text={text} onNavigate={navigate} onCreateGame={setCreatingGameForEventId} />}
               {gameId && route === `games/${gameId}` && game && <GameDetailView game={game} rounds={rounds} text={text} busy={busy} joinUrl={joinUrl} qrDataUrl={qrDataUrl} onSubmit={saveGameSettings} onPublish={handlePublish} onClose={handleCloseRegistration} onRegenerate={handleRegenerateJoinToken} onCopy={copyJoinLink} onQrDownload={downloadQr} onNavigate={navigate} />}
               {gameId && route.endsWith('/patterns') && game && (
                 <PatternsView
@@ -1007,7 +1011,7 @@ export function AdminWorkspace({ segments }: { segments: string[] }) {
                   onRoundChange={updateSelectedRound}
                   onPatternToggle={(patternId) => setSelectedPatternIds((current) => current.includes(patternId)
                     ? current.filter((id) => id !== patternId)
-                    : game.allowMultiplePatterns ? [...current, patternId] : [patternId])}
+                    : [...current, patternId])}
                   onCellToggle={(cell) => setSelectedCells((current) => current.includes(cell) ? current.filter((item) => item !== cell) : [...current, cell])}
                   onNameChange={setCustomPatternName}
                   onAssign={() => assignPatterns()}
@@ -1024,12 +1028,12 @@ export function AdminWorkspace({ segments }: { segments: string[] }) {
           )}
         </div>
       </section>
-      {creatingGame && eventId && (
+      {creatingGameForEventId && (
         <div className="modal-backdrop">
-          <form className="event-form game-create-form" onSubmit={(form) => submitGame(form, eventId)}>
-            <div className="form-heading"><div><span className="eyebrow">{text.createGame}</span><h2>{text.gameName}</h2></div><button className="icon-button" type="button" onClick={() => setCreatingGame(false)}>×</button></div>
+          <form className="event-form game-create-form" onSubmit={(form) => submitGame(form, creatingGameForEventId)}>
+            <div className="form-heading"><div><span className="eyebrow">{text.createGame}</span><h2>{text.gameName}</h2></div><button className="icon-button" type="button" onClick={() => setCreatingGameForEventId(null)}>×</button></div>
             <GameFields initial={initialGameInput} text={text} />
-            <div className="form-actions"><button className="button-secondary" type="button" onClick={() => setCreatingGame(false)}>{text.cancel}</button><button className="button-primary" type="submit" disabled={busy}>{text.createGame}</button></div>
+            <div className="form-actions"><button className="button-secondary" type="button" onClick={() => setCreatingGameForEventId(null)}>{text.cancel}</button><button className="button-primary" type="submit" disabled={busy}>{text.createGame}</button></div>
           </form>
         </div>
       )}
@@ -1185,13 +1189,23 @@ function EventDetailView({
         <div className="form-actions"><button className="button-primary" type="submit">{text.save}</button></div>
       </form>
       <div className="events-heading"><div><span className="eyebrow">{text.manageGames}</span><h2>{text.eventGames} <span>{games.length}</span></h2></div></div>
-      <GameList games={games} text={text} onNavigate={onNavigate} />
+      <GameList games={games} text={text} onNavigate={onNavigate} onCreateGame={onCreateGame} />
     </>
   );
 }
 
-function GameList({ games, text, onNavigate }: { games: BingoGame[]; text: typeof labels[Language]; onNavigate: (path: string) => void }) {
-  if (games.length === 0) return <div className="empty-state"><div className="empty-icon">✧</div><h3>{text.createGame}</h3><button className="button-primary" onClick={() => onNavigate('/admin/events')}>{text.back}</button></div>;
+function GameList({
+  games,
+  text,
+  onNavigate,
+  onCreateGame,
+}: {
+  games: BingoGame[];
+  text: typeof labels[Language];
+  onNavigate: (path: string) => void;
+  onCreateGame: () => void;
+}) {
+  if (games.length === 0) return <div className="empty-state games-empty-state"><div className="empty-icon">✧</div><div><h3>{text.createGame}</h3><p>{text.noGames}</p></div><button className="button-primary" type="button" onClick={onCreateGame}>＋ {text.createGame}</button></div>;
   return (
     <div className="game-card-grid">
       {games.map((item) => (
@@ -1210,18 +1224,38 @@ function GamesView({
   events,
   text,
   onNavigate,
+  onCreateGame,
 }: {
   games: BingoGame[];
   events: BingoEvent[];
   text: typeof labels[Language];
   onNavigate: (path: string) => void;
+  onCreateGame: (eventId: string) => void;
 }) {
   return (
     <>
       <div className="welcome-row admin-page-title"><div><span className="eyebrow">BINGODEE</span><h1>{text.games}</h1></div></div>
+      {events.length === 0 && (
+        <div className="empty-state games-empty-state">
+          <div className="empty-icon">✦</div>
+          <div><h3>{text.noEvents}</h3><p>{text.createEventFirst}</p></div>
+          <button className="button-primary" onClick={() => onNavigate('/admin/events/create')}>＋ {text.createEvent}</button>
+        </div>
+      )}
       {events.map((event) => {
         const eventGames = games.filter((game) => game.eventId === event.id);
-        return <section className="game-section" key={event.id}><div className="events-heading"><div><span className="eyebrow">{text.events}</span><h2>{event.name} <span>{eventGames.length}</span></h2></div><button className="button-secondary" onClick={() => onNavigate(`/admin/events/${event.id}`)}>{text.manageGames}</button></div><GameList games={eventGames} text={text} onNavigate={onNavigate} /></section>;
+        return (
+          <section className="game-section" key={event.id}>
+            <div className="events-heading">
+              <div><span className="eyebrow">{text.events}</span><h2>{event.name} <span>{eventGames.length}</span></h2></div>
+              <div className="admin-button-row">
+                <button className="button-secondary" onClick={() => onNavigate(`/admin/events/${event.id}`)}>{text.manageGames}</button>
+                  <button className="button-primary" type="button" onClick={() => onCreateGame(event.id)}>＋ {text.createGame}</button>
+              </div>
+            </div>
+            <GameList games={eventGames} text={text} onNavigate={onNavigate} onCreateGame={() => onCreateGame(event.id)} />
+          </section>
+        );
       })}
     </>
   );
@@ -1252,7 +1286,6 @@ function GameFields({ initial, text }: { initial: GameInput; text: typeof labels
         <div className="checkbox-list">
           <label><input name="freeCenter" type="checkbox" defaultChecked={initial.freeCenter} />{text.freeCenter}</label>
           <label><input name="allowMultipleWinners" type="checkbox" defaultChecked={initial.allowMultipleWinners} />{text.multipleWinners}</label>
-          <label><input name="allowMultiplePatterns" type="checkbox" defaultChecked={initial.allowMultiplePatterns} />{text.multiplePatterns}</label>
           <label><input name="soundEnabled" type="checkbox" defaultChecked={initial.soundEnabled} />{text.sound}</label>
         </div>
       </div>
@@ -1380,13 +1413,14 @@ function PatternsView({
     <>
       <div className="welcome-row admin-page-title"><div><span className="eyebrow">{game.name}</span><h1>{text.patterns}</h1><p className="muted">{text.patternHint}</p></div><button className="button-secondary" onClick={() => onNavigate(`/admin/games/${game.id}`)}>{text.back}</button></div>
       <section className="event-form pattern-editor">
-        <div className="form-heading"><div><span className="eyebrow">{text.rounds}</span><h2>{text.selectPattern}</h2></div><select aria-label={text.round} value={selectedRoundId} onChange={(event) => onRoundChange(event.target.value)}>{rounds.map((round) => <option key={round.id} value={round.id}>{text.round} {round.roundNumber}</option>)}</select></div>
+        <div className="form-heading"><div><span className="eyebrow">{text.rounds}</span><h2>{text.selectPattern}</h2><p className="muted">{text.multiplePatternHint}</p></div><select aria-label={text.round} value={selectedRoundId} onChange={(event) => onRoundChange(event.target.value)}>{rounds.map((round) => <option key={round.id} value={round.id}>{text.round} {round.roundNumber}</option>)}</select></div>
         <div className="pattern-options">
           {patterns.map((pattern) => (
             <button
               className={`pattern-option${selectedPatternIds.includes(pattern.id) ? ' selected' : ''}`}
               key={pattern.id}
               type="button"
+              aria-pressed={selectedPatternIds.includes(pattern.id)}
               onClick={() => onPatternToggle(pattern.id)}
             >
               <PatternMini cells={groupsFromPattern(pattern.cellsJson)[0] ?? []} gridSize={game.gridSize} />

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, drawNumber } from '../src/services/game-service.js';
+import { createGame, drawNumber, updateRoundPatterns } from '../src/services/game-service.js';
 
 test('game creation uses configured default rounds when totalRounds is omitted', async () => {
   let createdGame;
@@ -21,6 +21,46 @@ test('game creation uses configured default rounds when totalRounds is omitted',
   await createGame(prisma, { id: 'organizer-1', role: 'ORGANIZER' }, 'event-1', { name: 'Test game' });
 
   assert.deepEqual(createdGame.rounds.create.map((round) => round.roundNumber), [1, 2, 3]);
+  assert.equal(createdGame.allowMultiplePatterns, true);
+});
+
+test('a round accepts multiple winning patterns even for games created with the legacy single-pattern setting', async () => {
+  const updatedPatterns = [];
+  const patterns = [
+    { id: 'pattern-1', gridSize: 5, isSystem: true, gameId: null },
+    { id: 'pattern-2', gridSize: 5, isSystem: true, gameId: null },
+  ];
+  const prisma = {
+    gameRound: {
+      findFirst: async () => ({
+        id: 'round-1',
+        status: 'WAITING',
+        gameId: 'game-1',
+        game: {
+          id: 'game-1',
+          status: 'DRAFT',
+          playerCount: 0,
+          gridSize: 5,
+          allowMultiplePatterns: false,
+        },
+        patterns: [],
+      }),
+      update: async ({ data }) => {
+        updatedPatterns.push(...data.patterns.set.map(({ id }) => id));
+        return { id: 'round-1', patterns };
+      },
+    },
+    bingoPattern: { findMany: async () => patterns },
+  };
+
+  await updateRoundPatterns(
+    prisma,
+    { id: 'organizer-1', role: 'ORGANIZER' },
+    'round-1',
+    ['pattern-1', 'pattern-2'],
+  );
+
+  assert.deepEqual(updatedPatterns, ['pattern-1', 'pattern-2']);
 });
 
 test('draw automatically marks cards for disconnected players', async () => {

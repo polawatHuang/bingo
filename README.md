@@ -91,6 +91,7 @@ Choose one of these options for an empty MySQL database:
    cd backend
    npx prisma migrate resolve --applied 20261224170000_foundation
    npx prisma migrate resolve --applied 20261224190000_game_platform
+   npx prisma migrate resolve --applied 20261225200000_multiple_patterns_per_round
    ```
 
    After baselining, use `npm run db:deploy` for subsequent schema changes.

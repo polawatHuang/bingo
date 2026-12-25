@@ -146,7 +146,7 @@ model Game {
   numberMax             Int            @default(75)
   freeCenter            Boolean        @default(true)
   allowMultipleWinners  Boolean        @default(true)
-  allowMultiplePatterns Boolean        @default(false)
+  allowMultiplePatterns Boolean        @default(true)
   cardMode              CardMode       @default(FIXED_PER_GAME)
   drawingMode           DrawingMode    @default(MANUAL)
   drawIntervalSeconds   Int            @default(8)

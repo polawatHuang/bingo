@@ -99,7 +99,8 @@ Game create/update accepts `name`, `maxPlayers` (1–500), `totalRounds` (1–10
 `drawingMode`, `drawIntervalSeconds`, `soundEnabled`, `animationMode`, and
 `theme`. The server supplies configurable platform defaults when optional
 create fields are omitted. Game configuration and assigned patterns lock once
-the game is published.
+the game is published. Every round can have multiple winning patterns;
+`allowMultiplePatterns` remains accepted for API compatibility.
 
 ## Patterns and players
 

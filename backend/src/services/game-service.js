@@ -65,7 +65,7 @@ export async function getDefaultGameSettings(prisma) {
     numberMax: Number(saved.defaultNumberMax ?? 75),
     freeCenter: gridSize % 2 === 1,
     allowMultipleWinners: true,
-    allowMultiplePatterns: false,
+    allowMultiplePatterns: true,
     cardMode: 'FIXED_PER_GAME',
     drawingMode: 'MANUAL',
     drawIntervalSeconds: 8,
@@ -359,7 +359,7 @@ export async function updateRoundPatterns(prisma, user, roundId, patternIds) {
   if (round.status !== 'WAITING' || round.game.playerCount > 0 || round.game.status !== 'DRAFT') {
     throw new HttpError(409, 'Round patterns are locked after publishing or registration.', 'CONFLICT');
   }
-  if (patternIds.length === 0 || (!round.game.allowMultiplePatterns && patternIds.length > 1)) {
+  if (patternIds.length === 0) {
     throw new HttpError(400, 'Select a valid number of patterns for this game.', 'VALIDATION_ERROR');
   }
   const patterns = await prisma.bingoPattern.findMany({

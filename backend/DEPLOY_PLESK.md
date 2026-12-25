@@ -53,7 +53,8 @@ database network access before deployment.
    npm run db:deploy
    ```
 
-   This applies the foundation and gameplay migrations. For a fresh database,
+   This applies the foundation, gameplay, and multi-pattern round migrations.
+   For a fresh database,
    use the migrations instead of importing SQL. If the full schema was
    imported manually through phpMyAdmin, baseline both migrations using the
    one-time commands in the root README.

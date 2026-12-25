@@ -61,7 +61,7 @@ CREATE TABLE `Game` (
     `numberMax` INTEGER NOT NULL DEFAULT 75,
     `freeCenter` BOOLEAN NOT NULL DEFAULT true,
     `allowMultipleWinners` BOOLEAN NOT NULL DEFAULT true,
-    `allowMultiplePatterns` BOOLEAN NOT NULL DEFAULT false,
+    `allowMultiplePatterns` BOOLEAN NOT NULL DEFAULT true,
     `cardMode` ENUM('FIXED_PER_GAME', 'REGENERATE_EACH_ROUND') NOT NULL DEFAULT 'FIXED_PER_GAME',
     `drawingMode` ENUM('MANUAL', 'AUTOMATIC') NOT NULL DEFAULT 'MANUAL',
     `drawIntervalSeconds` INTEGER NOT NULL DEFAULT 8,
