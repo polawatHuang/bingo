@@ -968,12 +968,17 @@ progress::-webkit-progress-value { border-radius: 20px; background: linear-gradi
 :is(.theme-dark, .theme-light) .player-card-panel,
 :is(.theme-dark, .theme-light) .player-status-panel,
 :is(.theme-dark, .theme-light) .winner-display-card,
-:is(.theme-dark, .theme-light) .landing-stage,
 :is(.theme-dark, .theme-light) .how-card {
   border-color: var(--line);
   background: linear-gradient(145deg, rgba(255, 255, 255, .98), rgba(246, 240, 252, .98));
   color: var(--text);
   box-shadow: 0 12px 32px rgba(58, 38, 85, .09);
+}
+
+:is(.theme-dark, .theme-light) .landing-stage {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 :is(.theme-dark, .theme-light) .pattern-grid,
