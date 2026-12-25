@@ -363,7 +363,7 @@ progress::-webkit-progress-value { border-radius: 20px; background: linear-gradi
 .public-panel { width: min(520px, 100%); }
 .join-panel h1 { margin: 10px 0 8px; font-size: clamp(34px, 6vw, 54px); line-height: 1.12; letter-spacing: -.05em; }
 .join-panel > p { color: #c1b8d1; font-size: 13px; line-height: 1.7; }
-.join-cover { display: block; width: calc(100% + 2 * clamp(22px, 5vw, 42px)); height: clamp(170px, 32vw, 230px); margin: calc(-1 * clamp(22px, 5vw, 42px)) calc(-1 * clamp(22px, 5vw, 42px)) 20px; object-fit: cover; border-radius: 23px 23px 0 0; }
+.join-cover { display: block; width: calc(100% + clamp(44px, 10vw, 84px)); height: clamp(170px, 32vw, 230px); margin: calc(0px - clamp(22px, 5vw, 42px)) calc(0px - clamp(22px, 5vw, 42px)) 20px; object-fit: cover; border-radius: 23px 23px 0 0; }
 .join-event-meta { display: flex; align-items: center; gap: 13px; min-height: 30px; }
 .join-event-meta .eyebrow { overflow-wrap: anywhere; }
 .join-panel.has-cover .join-event-meta.has-logo { position: relative; min-height: 66px; margin-top: -43px; }
